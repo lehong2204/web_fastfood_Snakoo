@@ -1,0 +1,981 @@
+﻿@* @model web_fastfood_Snakoo.Models.Food
+@{
+    ViewData["Title"] = Model.FoodName;
+    var lastPrice = Model.FoodPriceHistories?
+        .OrderByDescending(p => p.ChangedAt)
+        .FirstOrDefault();
+}
+
+<div class="container my-5">
+
+    <!-- BREADCRUMB -->
+    <div class="mb-3 text-muted">
+        Trang chủ › SNACKOO › @Model.FoodName
+    </div>
+
+    <div class="row g-4">
+
+        <!-- LEFT IMAGE -->
+        <div class="col-md-6">
+            <img src="~/images/foods/@Model.Image"
+                 class="img-fluid rounded shadow-sm w-100"
+                 style="max-height:420px; object-fit:contain;">
+        </div>
+
+        <!-- RIGHT INFO -->
+        <div class="col-md-6">
+
+            <h3 class="fw-bold">@Model.FoodName</h3>
+
+            <div class="text-muted mb-1">
+                📍 SNACKOO – TP. HCM
+            </div>
+
+            <!-- RATING -->
+            <div class="mb-2">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    if (i <= Math.Round(Model.AverageRating))
+                    {
+                        <i class="bi bi-star-fill text-warning"></i>
+                    }
+                    else
+                    {
+                        <i class="bi bi-star text-warning"></i>
+                    }
+                }
+                <span class="ms-2 text-muted">
+                    @Model.AverageRating.ToString("0.0")
+                    (@Model.ReviewCount đánh giá)
+                </span>
+            </div>
+
+            <!-- PRICE -->
+            @if (lastPrice != null && lastPrice.OldPrice > Model.Price)
+            {
+                <div class="old-price">
+                    @lastPrice.OldPrice.ToString("N0") đ
+                </div>
+            }
+
+            <div class="new-price fs-4">
+                @Model.Price.ToString("N0") đ
+            </div>
+
+            <!-- BUTTON -->
+            <button class="btn btn-danger btn-lg mt-3 px-4">
+                <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+            </button>
+
+        </div>
+    </div>
+
+    <!-- DESCRIPTION -->
+    <div class="mt-5">
+        <h5>Mô tả</h5>
+        <p class="text-muted">
+            @Model.Description
+        </p>
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="mt-4">
+        <h5>Đánh giá</h5>
+
+        @if (Model.FoodReviews.Any())
+        {
+            @foreach (var r in Model.FoodReviews)
+            {
+                <div class="border-bottom py-2">
+                    <strong>@r.User.FullName</strong>
+                    <span class="text-warning ms-2">
+                        @r.Rating ★
+                    </span>
+                    <div class="text-muted">
+                        @r.Comment
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <p class="text-muted">Chưa có đánh giá</p>
+        }
+    </div>
+
+</div> *@
+
+@* @model web_fastfood_Snakoo.Models.Food
+@{
+    ViewData["Title"] = Model.FoodName;
+    var lastPrice = Model.FoodPriceHistories?
+        .OrderByDescending(p => p.ChangedAt)
+        .FirstOrDefault();
+}
+
+<div class="container my-5">
+
+    <!-- BREADCRUMB -->
+    <nav class="mb-4 small text-muted">
+        Trang chủ <span class="mx-1">›</span>
+        Danh mục <span class="mx-1">›</span>
+        <span class="text-dark">@Model.FoodName</span>
+    </nav>
+
+    <div class="row g-5">
+
+        <!-- LEFT: IMAGE -->
+        <div class="col-lg-6">
+            <div class="border rounded p-3 bg-white shadow-sm">
+                <img src="~/images/foods/@Model.Image"
+                     class="img-fluid w-100"
+                     style="height:420px; object-fit:contain;">
+            </div>
+        </div>
+
+        <!-- RIGHT: INFO -->
+        <div class="col-lg-6">
+
+            <h2 class="fw-bold mb-2">@Model.FoodName</h2>
+
+            <!-- Rating -->
+            <div class="mb-3">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    if (i <= Math.Round(Model.AverageRating))
+                    {
+                        <i class="bi bi-star-fill text-warning"></i>
+                    }
+                    else
+                    {
+                        <i class="bi bi-star text-warning"></i>
+                    }
+                }
+                <span class="ms-2 text-muted">
+                    @Model.AverageRating.ToString("0.0") |
+                    @Model.ReviewCount đánh giá
+                </span>
+            </div>
+
+            <!-- PRICE BOX -->
+            <div class="bg-light p-3 rounded mb-4">
+
+                @if (lastPrice != null && lastPrice.OldPrice > Model.Price)
+                {
+                    <div class="text-decoration-line-through text-muted">
+                        @lastPrice.OldPrice.ToString("N0") đ
+                    </div>
+                }
+
+                <div class="fs-3 fw-bold text-danger">
+                    @Model.Price.ToString("N0") đ
+                </div>
+
+                <small class="text-muted">
+                    Giá đã bao gồm VAT
+                </small>
+            </div>
+
+            <!-- SHORT DESCRIPTION -->
+            <div class="mb-4">
+                <p class="text-muted">
+                    @Model.Description
+                </p>
+            </div>
+
+            <!-- QUANTITY + BUTTON -->
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="input-group" style="width:140px;">
+                    <button class="btn btn-outline-secondary">-</button>
+                    <input type="text" class="form-control text-center" value="1">
+                    <button class="btn btn-outline-secondary">+</button>
+                </div>
+
+                <button class="btn btn-danger btn-lg px-4">
+                    <i class="bi bi-cart-plus"></i> Thêm vào giỏ hàng
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TAB SECTION -->
+    <div class="mt-5">
+
+        <ul class="nav nav-tabs" id="productTab" role="tablist">
+
+            <li class="nav-item">
+                <button class="nav-link active"
+                        data-bs-toggle="tab"
+                        data-bs-target="#description">
+                    Mô tả sản phẩm
+                </button>
+            </li>
+
+            <li class="nav-item">
+                <button class="nav-link"
+                        data-bs-toggle="tab"
+                        data-bs-target="#reviews">
+                    Đánh giá (@Model.ReviewCount)
+                </button>
+            </li>
+
+        </ul>
+
+        <div class="tab-content border border-top-0 p-4">
+
+            <!-- DESCRIPTION TAB -->
+            <div class="tab-pane fade show active" id="description">
+                <p class="text-muted">
+                    @Model.Description
+                </p>
+            </div>
+
+            <!-- REVIEW TAB -->
+            <div class="tab-pane fade" id="reviews">
+
+                @if (Model.FoodReviews.Any())
+                {
+                    @foreach (var r in Model.FoodReviews)
+                    {
+                        <div class="border-bottom pb-3 mb-3">
+
+                            <div class="d-flex justify-content-between">
+                                <strong>@r.User.FullName</strong>
+                                <small class="text-muted">
+                                    @r.CreatedAt.ToString("dd/MM/yyyy")
+                                </small>
+                            </div>
+
+                            <div class="text-warning mb-1">
+                                @for (int i = 1; i <= r.Rating; i++)
+                                {
+                                    <i class="bi bi-star-fill"></i>
+                                }
+                            </div>
+
+                            <div class="text-muted">
+                                @r.Comment
+                            </div>
+
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">Chưa có đánh giá nào.</p>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div> *@
+
+@* @model web_fastfood_Snakoo.Models.Food
+@{
+    ViewData["Title"] = Model.FoodName;
+    var lastPrice = Model.FoodPriceHistories?
+        .OrderByDescending(p => p.ChangedAt)
+        .FirstOrDefault();
+}
+
+<div class="container my-5">
+
+    <!-- BREADCRUMB -->
+    <nav class="mb-4 small text-muted">
+        Trang chủ <span class="mx-1">›</span>
+        Danh mục <span class="mx-1">›</span>
+        <span class="text-dark">@Model.FoodName</span>
+    </nav>
+
+    <div class="row g-5">
+
+        <!-- LEFT: IMAGE -->
+        <div class="col-lg-6">
+
+            <div class="border rounded p-3 bg-white shadow-sm text-center">
+                <img id="mainImage"
+                     src="~/images/foods/@Model.Image"
+                     class="img-fluid w-100"
+                     style="height:420px; object-fit:contain;">
+            </div>
+
+            <!-- ẢNH PHỤ -->
+            @if (Model.FoodImages != null && Model.FoodImages.Any())
+            {
+                <div class="d-flex gap-2 mt-3 flex-wrap">
+                    @foreach (var img in Model.FoodImages)
+                    {
+                        <img src="~/images/foods/@img.ImageUrl"
+                             class="thumb border rounded"
+                             style="width:80px; height:80px; object-fit:cover; cursor:pointer;">
+                    }
+                </div>
+            }
+
+        </div>
+
+        <!-- RIGHT: INFO -->
+        <div class="col-lg-6">
+
+            <h2 class="fw-bold mb-2">@Model.FoodName</h2>
+
+            <!-- Rating -->
+            <div class="mb-3">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    if (i <= Math.Round(Model.AverageRating))
+                    {
+                        <i class="bi bi-star-fill text-warning"></i>
+                    }
+                    else
+                    {
+                        <i class="bi bi-star text-warning"></i>
+                    }
+                }
+                <span class="ms-2 text-muted">
+                    @Model.AverageRating.ToString("0.0") |
+                    @Model.ReviewCount đánh giá
+                </span>
+            </div>
+
+            <!-- PRICE BOX -->
+            <div class="bg-light p-3 rounded mb-4">
+
+                @if (lastPrice != null && lastPrice.OldPrice > Model.Price)
+                {
+                    <div class="text-decoration-line-through text-muted">
+                        @lastPrice.OldPrice.ToString("N0") đ
+                    </div>
+                }
+
+                <div class="fs-3 fw-bold text-danger">
+                    @Model.Price.ToString("N0") đ
+                </div>
+
+                <small class="text-muted">
+                    Giá đã bao gồm VAT
+                </small>
+            </div>
+
+            <!-- SHORT DESCRIPTION -->
+            <div class="mb-4">
+                <p class="text-muted">
+                    @Model.Description
+                </p>
+            </div>
+
+            <!-- QUANTITY + BUTTON -->
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="input-group" style="width:140px;">
+                    <button type="button" class="btn btn-outline-secondary" id="minusBtn">-</button>
+                    <input type="text" class="form-control text-center" id="quantityInput" value="1">
+                    <button type="button" class="btn btn-outline-secondary" id="plusBtn">+</button>
+                </div>
+
+                <button type="button"
+                        class="btn btn-danger btn-lg px-4"
+                        id="addToCartBtn"
+                        data-id="@Model.FoodId">
+                    <i class="bi bi-cart-plus"></i> Thêm vào giỏ hàng
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TAB SECTION -->
+    <div class="mt-5">
+
+        <ul class="nav nav-tabs" role="tablist">
+
+            <li class="nav-item">
+                <button class="nav-link active"
+                        data-bs-toggle="tab"
+                        data-bs-target="#description">
+                    Mô tả sản phẩm
+                </button>
+            </li>
+
+            <li class="nav-item">
+                <button class="nav-link"
+                        data-bs-toggle="tab"
+                        data-bs-target="#reviews">
+                    Đánh giá (@Model.ReviewCount)
+                </button>
+            </li>
+
+        </ul>
+
+        <div class="tab-content border border-top-0 p-4">
+
+            <!-- DESCRIPTION TAB -->
+            <div class="tab-pane fade show active" id="description">
+                <p class="text-muted">
+                    @Model.Description
+                </p>
+            </div>
+
+            <!-- REVIEW TAB -->
+            <div class="tab-pane fade" id="reviews">
+
+                @if (Model.FoodReviews != null && Model.FoodReviews.Any())
+                {
+                    @foreach (var r in Model.FoodReviews)
+                    {
+                        <div class="border-bottom pb-3 mb-3">
+
+                            <div class="d-flex justify-content-between">
+                                <strong>@r.User?.FullName</strong>
+                                <small class="text-muted">
+                                    @r.CreatedAt.ToString("dd/MM/yyyy")
+                                </small>
+                            </div>
+
+                            <div class="text-warning mb-1">
+                                @for (int i = 1; i <= r.Rating; i++)
+                                {
+                                    <i class="bi bi-star-fill"></i>
+                                }
+                            </div>
+
+                            <div class="text-muted">
+                                @r.Comment
+                            </div>
+
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">Chưa có đánh giá nào.</p>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        const thumbs = document.querySelectorAll(".thumb");
+        const mainImage = document.getElementById("mainImage");
+
+        thumbs.forEach(img => {
+            img.addEventListener("click", function () {
+                mainImage.src = this.src;
+            });
+        });
+
+    </script>
+    <script>
+
+        const minusBtn = document.getElementById("minusBtn");
+        const plusBtn = document.getElementById("plusBtn");
+        const quantityInput = document.getElementById("quantityInput");
+
+        minusBtn.addEventListener("click", function () {
+            let value = parseInt(quantityInput.value) || 1;
+            if (value > 1) value--;
+            quantityInput.value = value;
+        });
+
+        plusBtn.addEventListener("click", function () {
+            let value = parseInt(quantityInput.value) || 1;
+            value++;
+            quantityInput.value = value;
+        });
+
+        document.getElementById("addToCartBtn").addEventListener("click", function () {
+
+            const foodId = this.dataset.id;
+            const quantity = quantityInput.value;
+
+            fetch(`/Cart/AddFood?id=${foodId}&quantity=${quantity}`)
+                .then(res => {
+                    if (res.ok) {
+                        location.reload(); // Reload để header cập nhật đúng số lượng
+                    }
+                });
+
+        });
+
+    </script>
+} *@
+
+@* @model web_fastfood_Snakoo.Models.Food
+@{
+    ViewData["Title"] = Model.FoodName;
+    var lastPrice = Model.FoodPriceHistories?
+        .OrderByDescending(p => p.ChangedAt)
+        .FirstOrDefault();
+}
+<div class="container my-5">
+    <!-- BREADCRUMB -->
+    <nav class="mb-4 small text-muted">
+        Trang chủ <span class="mx-1">›</span>
+        Danh mục <span class="mx-1">›</span>
+        <span class="text-dark">@Model.FoodName</span>
+    </nav>
+
+    <div class="row g-5">
+        <!-- LEFT: IMAGE -->
+        <div class="col-lg-6">
+            <div class="border rounded p-3 bg-white shadow-sm text-center">
+                <img id="mainImage"
+                     src="~/images/foods/@Model.Image"
+                     class="img-fluid w-100"
+                     style="height:420px; object-fit:contain;">
+            </div>
+            <!-- ẢNH PHỤ (nếu có) -->
+            @if (Model.FoodImages != null && Model.FoodImages.Any())
+            {
+                <div class="d-flex gap-2 mt-3 flex-wrap justify-content-center">
+                    @foreach (var img in Model.FoodImages)
+                    {
+                        <img src="~/images/foods/@img.ImageUrl"
+                             class="thumb border rounded shadow-sm"
+                             style="width:80px; height:80px; object-fit:cover; cursor:pointer;">
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- RIGHT: INFO -->
+        <div class="col-lg-6">
+            <h2 class="fw-bold mb-2">@Model.FoodName</h2>
+
+            <!-- Rating -->
+            <div class="mb-3">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    if (i <= Math.Round(Model.AverageRating))
+                    {
+                        <i class="bi bi-star-fill text-warning"></i>
+                    }
+                    else
+                    {
+                        <i class="bi bi-star text-warning"></i>
+                    }
+                }
+                <span class="ms-2 text-muted">
+                    @Model.AverageRating.ToString("0.0") | @Model.ReviewCount đánh giá
+                </span>
+            </div>
+
+            <!-- PRICE BOX -->
+            <div class="bg-light p-3 rounded mb-4">
+                @if (lastPrice != null && lastPrice.OldPrice > Model.Price)
+                {
+                    <div class="text-decoration-line-through text-muted">
+                        @lastPrice.OldPrice.ToString("N0") đ
+                    </div>
+                }
+                <div class="fs-3 fw-bold text-danger">
+                    @Model.Price.ToString("N0") đ
+                </div>
+                <small class="text-muted">Giá đã bao gồm VAT</small>
+            </div>
+
+            <!-- SHORT DESCRIPTION -->
+            <div class="mb-4">
+                <p class="text-muted">
+                    @Model.Description
+                </p>
+            </div>
+
+            <!-- QUANTITY + BUTTON -->
+            <div class="d-flex align-items-center gap-3">
+                <div class="input-group" style="width:140px;">
+                    <button type="button" class="btn btn-outline-secondary" id="minusBtn">-</button>
+                    <input type="text" class="form-control text-center" id="quantityInput" value="1">
+                    <button type="button" class="btn btn-outline-secondary" id="plusBtn">+</button>
+                </div>
+
+                <button type="button"
+                        class="btn btn-danger btn-lg px-5"
+                        id="addToCartBtn"
+                        data-id="@Model.FoodId">
+                    <i class="bi bi-cart-plus"></i> Thêm vào giỏ hàng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB SECTION -->
+    <div class="mt-5">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active"
+                        data-bs-toggle="tab"
+                        data-bs-target="#description">
+                    Mô tả sản phẩm
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link"
+                        data-bs-toggle="tab"
+                        data-bs-target="#reviews">
+                    Đánh giá (@Model.ReviewCount)
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content border border-top-0 p-4">
+            <!-- DESCRIPTION TAB -->
+            <div class="tab-pane fade show active" id="description">
+                <p class="text-muted">@Model.Description</p>
+            </div>
+
+            <!-- REVIEW TAB -->
+            <div class="tab-pane fade" id="reviews">
+                @if (Model.FoodReviews != null && Model.FoodReviews.Any())
+                {
+                    @foreach (var r in Model.FoodReviews)
+                    {
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <strong>@(r.User?.FullName ?? "Khách")</strong>
+                                <small class="text-muted">@r.CreatedAt.ToString("dd/MM/yyyy")</small>
+                            </div>
+                            <div class="text-warning mb-1">
+                                @for (int i = 1; i <= r.Rating; i++)
+                                {
+                                    <i class="bi bi-star-fill"></i>
+                                }
+                            </div>
+                            <div class="text-muted">@r.Comment</div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">Chưa có đánh giá nào.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Ảnh phụ click để thay ảnh chính
+        const thumbs = document.querySelectorAll(".thumb");
+        const mainImage = document.getElementById("mainImage");
+        thumbs.forEach(img => {
+            img.addEventListener("click", function () {
+                mainImage.src = this.src;
+            });
+        });
+
+        // Tăng/giảm số lượng
+        const minusBtn = document.getElementById("minusBtn");
+        const plusBtn = document.getElementById("plusBtn");
+        const quantityInput = document.getElementById("quantityInput");
+
+        minusBtn.addEventListener("click", function () {
+            let value = parseInt(quantityInput.value) || 1;
+            if (value > 1) value--;
+            quantityInput.value = value;
+        });
+
+        plusBtn.addEventListener("click", function () {
+            let value = parseInt(quantityInput.value) || 1;
+            value++;
+            quantityInput.value = value;
+        });
+
+        // THÊM VÀO GIỎ HÀNG - KIỂM TRA ĐĂNG NHẬP TRƯỚC
+        document.getElementById("addToCartBtn").addEventListener("click", function () {
+            const foodId = this.dataset.id;
+            const quantity = quantityInput.value || 1;
+
+            // Kiểm tra đăng nhập trước
+            fetch('/Account/CheckLogin', {
+                method: 'GET',
+                credentials: 'include'
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.isAuthenticated) {
+                    // Đã đăng nhập → thêm vào giỏ
+                    fetch(`/Cart/AddFood?id=${foodId}&quantity=${quantity}`)
+                        .then(res => {
+                            if (res.ok) {
+                                alert("Đã thêm vào giỏ hàng!");
+                                location.reload(); // Reload để cập nhật badge giỏ hàng ở header
+                            } else {
+                                alert("Có lỗi khi thêm sản phẩm. Vui lòng thử lại!");
+                            }
+                        })
+                        .catch(() => {
+                            alert("Lỗi kết nối, vui lòng thử lại!");
+                        });
+                } else {
+                    // Chưa đăng nhập → chuyển đến Login
+                    const currentUrl = encodeURIComponent(window.location.href);
+                    alert("Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng!");
+                    window.location.href = `/Account/Login?returnUrl=${currentUrl}`;
+                }
+            })
+            .catch(() => {
+                alert("Có lỗi kết nối, vui lòng thử lại!");
+            });
+        });
+    </script>
+} *@
+@model web_fastfood_Snakoo.Models.Food
+@{
+    ViewData["Title"] = Model.FoodName;
+    var lastPrice = Model.FoodPriceHistories?
+        .OrderByDescending(p => p.ChangedAt)
+        .FirstOrDefault();
+}
+<div class="container my-5">
+    <!-- BREADCRUMB -->
+    <nav class="mb-4 small text-muted">
+        Trang chủ <span class="mx-1">›</span>
+        Danh mục <span class="mx-1">›</span>
+        <span class="text-dark">@Model.FoodName</span>
+    </nav>
+
+    <div class="row g-5">
+        <!-- LEFT: IMAGE -->
+        <div class="col-lg-6">
+            <div class="border rounded p-3 bg-white shadow-sm text-center">
+                <img id="mainImage"
+                     src="~/images/foods/@Model.Image"
+                     class="img-fluid w-100"
+                     style="height:420px; object-fit:contain;">
+            </div>
+            <!-- ẢNH PHỤ (nếu có) -->
+            @if (Model.FoodImages != null && Model.FoodImages.Any())
+            {
+                <div class="d-flex gap-2 mt-3 flex-wrap justify-content-center">
+                    @foreach (var img in Model.FoodImages)
+                    {
+                        <img src="~/images/foods/@img.ImageUrl"
+                             class="thumb border rounded shadow-sm"
+                             style="width:80px; height:80px; object-fit:cover; cursor:pointer;">
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- RIGHT: INFO -->
+        <div class="col-lg-6">
+            <h2 class="fw-bold mb-2">@Model.FoodName</h2>
+
+            <!-- Rating -->
+            <div class="mb-3">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    if (i <= Math.Round(Model.AverageRating))
+                    {
+                        <i class="bi bi-star-fill text-warning"></i>
+                    }
+                    else
+                    {
+                        <i class="bi bi-star text-warning"></i>
+                    }
+                }
+                <span class="ms-2 text-muted">
+                    @Model.AverageRating.ToString("0.0") | @Model.ReviewCount đánh giá
+                </span>
+            </div>
+
+            <!-- PRICE BOX -->
+            <div class="bg-light p-3 rounded mb-4">
+                @if (lastPrice != null && lastPrice.OldPrice > Model.Price)
+                {
+                    <div class="text-decoration-line-through text-muted">
+                        @lastPrice.OldPrice.ToString("N0") đ
+                    </div>
+                }
+                <div class="fs-3 fw-bold text-danger">
+                    @Model.Price.ToString("N0") đ
+                </div>
+                <small class="text-muted">Giá đã bao gồm VAT</small>
+            </div>
+
+            <!-- SHORT DESCRIPTION -->
+            <div class="mb-4">
+                <p class="text-muted">@Model.Description</p>
+            </div>
+
+            <!-- QUANTITY + BUTTONS -->
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <!-- Số lượng -->
+                <div class="input-group" style="width:140px;">
+                    <button type="button" class="btn btn-outline-secondary" id="minusBtn">-</button>
+                    <input type="text" class="form-control text-center" id="quantityInput" value="1">
+                    <button type="button" class="btn btn-outline-secondary" id="plusBtn">+</button>
+                </div>
+
+                <!-- Hai nút hành động -->
+                <div class="d-flex gap-3">
+                    <button type="button"
+                            class="btn btn-danger btn-lg px-5"
+                            id="addToCartBtn"
+                            data-id="@Model.FoodId">
+                        <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-outline-danger btn-lg px-5"
+                            id="buyNowBtn"
+                            data-id="@Model.FoodId">
+                        <i class="bi bi-bag-check"></i> Đặt hàng ngay
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB SECTION -->
+    <div class="mt-5">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active"
+                        data-bs-toggle="tab"
+                        data-bs-target="#description">
+                    Mô tả sản phẩm
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link"
+                        data-bs-toggle="tab"
+                        data-bs-target="#reviews">
+                    Đánh giá (@Model.ReviewCount)
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content border border-top-0 p-4">
+            <!-- DESCRIPTION TAB -->
+            <div class="tab-pane fade show active" id="description">
+                <p class="text-muted">@Model.Description</p>
+            </div>
+
+            <!-- REVIEW TAB -->
+            <div class="tab-pane fade" id="reviews">
+                @if (Model.FoodReviews != null && Model.FoodReviews.Any())
+                {
+                    @foreach (var r in Model.FoodReviews)
+                    {
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <strong>@(r.User?.FullName ?? "Khách")</strong>
+                                <small class="text-muted">@r.CreatedAt.ToString("dd/MM/yyyy")</small>
+                            </div>
+                            <div class="text-warning mb-1">
+                                @for (int i = 1; i <= r.Rating; i++)
+                                {
+                                    <i class="bi bi-star-fill"></i>
+                                }
+                            </div>
+                            <div class="text-muted">@r.Comment</div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">Chưa có đánh giá nào.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Ảnh phụ click để thay ảnh chính
+        const thumbs = document.querySelectorAll(".thumb");
+        const mainImage = document.getElementById("mainImage");
+        thumbs.forEach(img => {
+            img.addEventListener("click", function () {
+                mainImage.src = this.src;
+            });
+        });
+
+        // Tăng/giảm số lượng
+        const minusBtn = document.getElementById("minusBtn");
+        const plusBtn = document.getElementById("plusBtn");
+        const quantityInput = document.getElementById("quantityInput");
+
+        minusBtn.addEventListener("click", function () {
+            let value = parseInt(quantityInput.value) || 1;
+            if (value > 1) value--;
+            quantityInput.value = value;
+        });
+
+        plusBtn.addEventListener("click", function () {
+            let value = parseInt(quantityInput.value) || 1;
+            value++;
+            quantityInput.value = value;
+        });
+
+        // HÀM CHUNG: THÊM VÀO GIỎ HÀNG
+        function addToCart(foodId, quantity, redirectToCheckout = false) {
+            fetch('/Account/CheckLogin', {
+                method: 'GET',
+                credentials: 'include'
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.isAuthenticated) {
+                    // Đã đăng nhập → thêm vào giỏ
+                    fetch(`/Cart/AddFood?id=${foodId}&quantity=${quantity}`)
+                        .then(res => {
+                            if (res.ok) {
+                                if (redirectToCheckout) {
+                                    // Nếu là "Đặt hàng ngay" → chuyển thẳng checkout
+                                    window.location.href = "/Order/Checkout";
+                                } else {
+                                    alert("Đã thêm vào giỏ hàng!");
+                                    location.reload(); // Cập nhật badge giỏ hàng
+                                }
+                            } else {
+                                alert("Có lỗi khi thêm sản phẩm. Vui lòng thử lại!");
+                            }
+                        })
+                        .catch(() => {
+                            alert("Lỗi kết nối, vui lòng thử lại!");
+                        });
+                } else {
+                    // Chưa đăng nhập
+                    const currentUrl = encodeURIComponent(window.location.href);
+                    alert("Vui lòng đăng nhập để tiếp tục!");
+                    window.location.href = `/Account/Login?returnUrl=${currentUrl}`;
+                }
+            })
+            .catch(() => {
+                alert("Có lỗi kết nối, vui lòng thử lại!");
+            });
+        }
+
+        // Nút "Thêm vào giỏ hàng"
+        document.getElementById("addToCartBtn").addEventListener("click", function () {
+            const foodId = this.dataset.id;
+            const quantity = quantityInput.value || 1;
+            addToCart(foodId, quantity, false); // false = không redirect checkout
+        });
+
+        // Nút "Đặt hàng ngay" (mới thêm)
+        document.getElementById("buyNowBtn").addEventListener("click", function () {
+            const foodId = this.dataset.id;
+            const quantity = quantityInput.value || 1;
+            addToCart(foodId, quantity, true); // true = redirect đến checkout sau khi thêm
+        });
+    </script>
+}

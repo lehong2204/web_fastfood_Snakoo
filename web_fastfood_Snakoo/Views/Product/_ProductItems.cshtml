@@ -1,0 +1,25 @@
+﻿@model List<web_fastfood_Snakoo.Models.ProductVM>
+
+@foreach (var food in Model)
+{
+    <div class="col-6 col-md-3">
+        <div class="buy-card h-100">
+
+            <div class="position-relative">
+                <img src="~/images/foods/@food.Image" />
+
+                <div class="buy-cart open-cart-popup"
+                     data-name="@food.Name">
+                    <i class="bi bi-cart"></i>
+                </div>
+            </div>
+
+            <h6 class="mt-2">@food.Name</h6>
+
+            <div class="new-price">
+                @food.Price.ToString("N0") đ
+            </div>
+
+        </div>
+    </div>
+}

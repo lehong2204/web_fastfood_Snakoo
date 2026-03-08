@@ -1,0 +1,1054 @@
+﻿@* @model IEnumerable<web_fastfood_Snakoo.Models.User>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.FullName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Email)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.PasswordHash)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Phone)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Address)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Avatar)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CreatedAt)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IsActive)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Role)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.FullName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Email)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.PasswordHash)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Phone)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Address)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Avatar)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.CreatedAt)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IsActive)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Role.RoleId)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.UserId">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.UserId">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.UserId">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table> *@
+@* @model IEnumerable<web_fastfood_Snakoo.Models.User>
+
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0">👤 Quản lý tài khoản</h4>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i> Thêm tài khoản
+        </a>
+    </div>
+
+    <!-- CARD -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+
+            <!-- TABLE -->
+            <div class="table-responsive">
+                <table class="table align-middle table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Avatar</th>
+                            <th>Họ tên</th>
+                            <th>Email</th>
+                            <th>SĐT</th>
+                            <th>Vai trò</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày tạo</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <!-- AVATAR -->
+                                <td>
+                                    <img src="@(string.IsNullOrEmpty(item.Avatar)
+                                             ? Url.Content("~/images/no-avatar.png")
+                                             : Url.Content("~/uploads/avatars/" + item.Avatar))"
+                                     class="rounded-circle"
+                                     width="40" height="40" />
+
+                            </td>
+
+                                <td class="fw-semibold">@item.FullName</td>
+
+                                <td>@item.Email</td>
+
+                                <td>@item.Phone</td>
+
+                                <td>
+                                    <span class="badge bg-info">
+                                        @item.Role?.RoleName
+                                    </span>
+                                </td>
+
+                                <td>
+                                @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success">Hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Khóa</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @item.CreatedAt.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <!-- ACTIONS -->
+                                <td class="text-end">
+                                    <a asp-area="Admin"
+                                       asp-controller="Users"
+                                       asp-action="Details"
+                                       asp-route-id="@item.UserId"
+                                       class="btn btn-sm btn-light me-1"
+                                       title="Chi tiết">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    <a asp-area="Admin"
+                                       asp-controller="Users"
+                                       asp-action="Edit"
+                                       asp-route-id="@item.UserId"
+                                       class="btn btn-sm btn-warning me-1"
+                                       title="Sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <a asp-area="Admin"
+                                       asp-controller="Users"
+                                       asp-action="Delete"
+                                       asp-route-id="@item.UserId"
+                                       class="btn btn-sm btn-danger"
+                                       title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div> *@
+@* @model IEnumerable<web_fastfood_Snakoo.Models.User>
+
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="card shadow-sm border-0">
+
+    <!-- HEADER -->
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Danh sách tài khoản</h5>
+
+        <a asp-area="Admin"
+           asp-controller="Users"
+           asp-action="Create"
+           class="btn btn-light btn-sm">
+            <i class="bi bi-plus"></i> Thêm tài khoản
+        </a>
+    </div>
+
+    <div class="card-body">
+
+        <!-- ALERT -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <!-- TOKEN CHO AJAX -->
+        <form id="token-form">
+            @Html.AntiForgeryToken()
+        </form>
+
+        <!-- TABLE -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Avatar</th>
+                        <th>Họ tên</th>
+                        <th>Email</th>
+                        <th>SĐT</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th width="200">Hành động</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <img src="@(string.IsNullOrEmpty(item.Avatar)
+                                                                          ? Url.Content("~/images/no-avatar.png")
+                                                                          : Url.Content("~/uploads/avatars/" + item.Avatar))"
+                                 class="rounded-circle"
+                                 width="40" height="40" />
+                        </td>
+
+                            <td><strong>@item.FullName</strong></td>
+                            <td>@item.Email</td>
+                            <td>@item.Phone</td>
+
+                            <td>
+                                <span class="badge bg-info">
+                                    @item.Role?.RoleName
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="badge @(item.IsActive ? "bg-success" : "bg-secondary")">
+                                    @(item.IsActive ? "Hoạt động" : "Khóa")
+                                </span>
+                            </td>
+
+                            <td>@item.CreatedAt.ToString("dd/MM/yyyy")</td>
+
+                            <td>
+                                <a asp-area="Admin"
+                                   asp-controller="Users"
+                                   asp-action="Edit"
+                                   asp-route-id="@item.UserId"
+                                   class="btn btn-warning btn-sm">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <button type="button"
+                                        class="btn btn-danger btn-sm delete-btn"
+                                        data-id="@item.UserId">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+
+                                <button type="button"
+                                        class="btn @(item.IsActive ? "btn-secondary" : "btn-success") btn-sm toggle-active"
+                                        data-id="@item.UserId">
+                                    <i class="bi @(item.IsActive ? "bi-lock" : "bi-unlock")"></i>
+                                </button>
+                            </td>
+                        </tr>
+                                        }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const token = $('#token-form input[name="__RequestVerificationToken"]').val();
+
+        // XÓA
+        $('.delete-btn').on('click', function () {
+            const id = $(this).data('id');
+
+            if (!confirm('Bạn có chắc muốn xóa tài khoản này?')) return;
+
+            $.ajax({
+                url: `/admin/users/delete/${id}`,
+                type: "POST",
+                data: { __RequestVerificationToken: token },
+                success: function (res) {
+                    alert(res.message);
+                    location.reload();
+                },
+                error: function () {
+                    alert("Lỗi khi xóa!");
+                }
+            });
+        });
+
+        // TOGGLE
+        $('.toggle-active').on('click', function () {
+            const id = $(this).data('id');
+
+            $.ajax({
+                url: `/admin/users/toggle-active/${id}`,
+                type: "POST",
+                data: { __RequestVerificationToken: token },
+                success: function () {
+                    location.reload();
+                },
+                error: function () {
+                    alert("Không thể đổi trạng thái!");
+                }
+            });
+        });
+    </script>
+}
+
+ *@
+@* @model IEnumerable<web_fastfood_Snakoo.Models.User>
+
+@{
+    ViewData["Title"] = "Quản lý Người Dùng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var currentRole = ViewBag.RoleFilter as string ?? "";
+}
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h4 class="fw-bold mb-1">Quản Lý Người Dùng</h4>
+        <p class="text-muted small mb-0">Tổng cộng @Model.Count() tài khoản</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Users" asp-action="Create"
+       class="btn btn-danger">
+        <i class="bi bi-plus-lg me-1"></i> Thêm Tài Khoản
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- TOKEN CHO AJAX -->
+<form id="token-form">@Html.AntiForgeryToken()</form>
+
+<!-- SEARCH & FILTER -->
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-3">
+        <form method="get" asp-action="Index" class="d-flex gap-2 align-items-center">
+            <div class="flex-grow-1 position-relative">
+                <i class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-muted"></i>
+                <input type="text" name="search" value="@ViewBag.Search"
+                       class="form-control ps-5"
+                       placeholder="Tìm tên hoặc email..." />
+            </div>
+            <select name="roleFilter" class="form-select" style="width:180px">
+                <option value="">-- Tất cả --</option>
+                <option value="Admin" selected="@(currentRole == "Admin" ? "selected" : null)">Admin</option>
+                <option value="Customer" selected="@(currentRole == "Customer" ? "selected" : null)">Customer</option>
+            </select>
+            <button type="submit" class="btn btn-danger px-3">
+                <i class="bi bi-funnel me-1"></i> Lọc
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- TABLE -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="border-bottom">
+                    <tr class="text-uppercase small text-muted">
+                        <th class="ps-4 py-3">Họ Tên</th>
+                        <th class="py-3">Email</th>
+                        <th class="py-3">SĐT</th>
+                        <th class="py-3">Vai Trò</th>
+                        <th class="py-3">Ngày Tạo</th>
+                        <th class="py-3">Trạng Thái</th>
+                        <th class="py-3 text-end pe-4">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var initials = string.IsNullOrEmpty(item.FullName) ? "?" :
+                        item.FullName.Trim().Split(' ').Last().Substring(0, 1).ToUpper();
+                        var colors = new[] { "#e57373", "#64b5f6", "#81c784", "#ffb74d", "#ba68c8", "#4dd0e1" };
+                        var colorIndex = Math.Abs((item.FullName ?? "").GetHashCode()) % colors.Length;
+                        var avatarColor = colors[colorIndex];
+                        var isAdmin = item.Role?.RoleName == "Admin";
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    @if (!string.IsNullOrEmpty(item.Avatar))
+                                    {
+                                        <img src="@Url.Content("~/uploads/avatars/" + item.Avatar)"
+                                             class="rounded-circle" width="40" height="40"
+                                             style="object-fit:cover"
+                                             onerror="this.style.display='none'" />
+                                    }
+                                    else
+                                    {
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                                             style="width:40px;height:40px;background:@avatarColor;font-size:15px;flex-shrink:0">
+                                            @initials
+                                        </div>
+                                    }
+                                    <span class="fw-semibold">@item.FullName</span>
+                                </div>
+                            </td>
+                            <td class="text-muted">@item.Email</td>
+                            <td class="text-muted">
+                                @(string.IsNullOrEmpty(item.Phone) ? "—" : item.Phone)
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-1"
+                                      style="@(isAdmin ? "background:#fff3e0;color:#e65100" : "background:#e3f2fd;color:#1565c0")">
+                                    @item.Role?.RoleName
+                                </span>
+                            </td>
+                            <td class="text-muted">
+                                @item.CreatedAt.ToString("dd/MM/yyyy")
+                            </td>
+                            <td>
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input toggle-active"
+                                           type="checkbox"
+                                           style="width:2.5em;height:1.25em;cursor:pointer"
+                                           data-id="@item.UserId"
+                                           @(item.IsActive ? "checked" : "") />
+                                </div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a asp-area="Admin" asp-controller="Users" asp-action="Edit"
+                                   asp-route-id="@item.UserId"
+                                   class="btn btn-sm btn-outline-warning me-1">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-danger delete-btn"
+                                        data-id="@item.UserId">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-people fs-2 d-block mb-2"></i>
+                                Không có tài khoản nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const token = $('#token-form input[name="__RequestVerificationToken"]').val();
+
+        // TOGGLE ACTIVE
+        $('.toggle-active').on('change', function () {
+            const id = $(this).data('id');
+            const cb = $(this);
+            $.ajax({
+                url: `/admin/users/toggle-active/${id}`,
+                type: 'POST',
+                data: { __RequestVerificationToken: token },
+                error: function () {
+                    alert('Không thể đổi trạng thái!');
+                    cb.prop('checked', !cb.prop('checked'));
+                }
+            });
+        });
+
+        // XÓA
+        $('.delete-btn').on('click', function () {
+            const id = $(this).data('id');
+            if (!confirm('Bạn có chắc muốn xóa tài khoản này?')) return;
+            $.ajax({
+                url: `/admin/users/delete/${id}`,
+                type: 'POST',
+                data: { __RequestVerificationToken: token },
+                success: function (res) {
+                    if (res.success) { location.reload(); }
+                    else alert(res.message);
+                },
+                error: function () { alert('Lỗi khi xóa!'); }
+            });
+        });
+    </script>
+} *@
+@* @model IEnumerable<web_fastfood_Snakoo.Models.User>
+
+@{
+    ViewData["Title"] = "Quản lý Người Dùng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var currentRole = ViewBag.RoleFilter as string ?? "";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Quản Lý Người Dùng</h5>
+        <small class="text-muted">Tổng cộng @Model.Count() tài khoản</small>
+    </div>
+    <button type="button" class="btn btn-danger"
+            onclick="window.location.href='/admin/users/create'">
+        <i class="bi bi-plus-lg me-1"></i> Thêm Tài Khoản
+    </button>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<form id="token-form" style="display:none">@Html.AntiForgeryToken()</form>
+
+<!-- SEARCH & FILTER -->
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-3">
+        <form method="get" action="/admin/users" class="d-flex gap-2 align-items-center flex-wrap">
+            <div class="flex-grow-1 position-relative">
+                <i class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-muted" style="pointer-events:none"></i>
+                <input type="text" name="search" value="@ViewBag.Search"
+                       class="form-control ps-5" placeholder="Tìm tên hoặc email..." />
+            </div>
+            <select name="roleFilter" class="form-select" style="width:180px">
+                <option value="">-- Tất cả vai trò --</option>
+                <option value="Admin"    selected="@(currentRole == "Admin"    ? "selected" : null)">Admin</option>
+                <option value="Customer" selected="@(currentRole == "Customer" ? "selected" : null)">Customer</option>
+            </select>
+            <button type="submit" class="btn btn-danger px-3">
+                <i class="bi bi-funnel me-1"></i> Lọc
+            </button>
+            <button type="button" class="btn btn-outline-secondary px-3"
+                    onclick="window.location.href='/admin/users'">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- TABLE -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="border-bottom">
+                    <tr class="text-uppercase small text-muted">
+                        <th class="ps-4 py-3">Họ Tên</th>
+                        <th class="py-3">Email</th>
+                        <th class="py-3">SĐT</th>
+                        <th class="py-3">Vai Trò</th>
+                        <th class="py-3">Ngày Tạo</th>
+                        <th class="py-3">Trạng Thái</th>
+                        <th class="py-3 text-end pe-4">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var initials = string.IsNullOrEmpty(item.FullName) ? "?" :
+                            item.FullName.Trim().Split(' ').Last().Substring(0, 1).ToUpper();
+                        var colors = new[] { "#e57373", "#64b5f6", "#81c784", "#ffb74d", "#ba68c8", "#4dd0e1" };
+                        var avatarColor = colors[Math.Abs((item.FullName ?? "").GetHashCode()) % colors.Length];
+                        var isAdmin = item.Role?.RoleName == "Admin";
+
+                        <tr id="row-@item.UserId">
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    @if (!string.IsNullOrEmpty(item.Avatar))
+                                    {
+                                        <img src="@Url.Content("~/uploads/avatars/" + item.Avatar)"
+                                             class="rounded-circle" width="40" height="40"
+                                             style="object-fit:cover"
+                                             onerror="this.style.display='none'" />
+                                    }
+                                    else
+                                    {
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                                             style="width:40px;height:40px;background:@avatarColor;font-size:15px;flex-shrink:0">
+                                            @initials
+                                        </div>
+                                    }
+                                    <span class="fw-semibold">@item.FullName</span>
+                                </div>
+                            </td>
+                            <td class="text-muted">@item.Email</td>
+                            <td class="text-muted">@(string.IsNullOrEmpty(item.Phone) ? "—" : item.Phone)</td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-1"
+                                      style="@(isAdmin ? "background:#fff3e0;color:#e65100" : "background:#e3f2fd;color:#1565c0")">
+                                    @item.Role?.RoleName
+                                </span>
+                            </td>
+                            <td class="text-muted">@item.CreatedAt.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input toggle-active"
+                                           type="checkbox" role="switch"
+                                           style="width:2.5em;height:1.25em;cursor:pointer"
+                                           data-id="@item.UserId"
+                                           @(item.IsActive ? "checked" : "") />
+                                </div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <!-- SỬA: button thay vì <a> -->
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-warning me-1"
+                                        onclick="window.location.href='/admin/users/edit/@item.UserId'"
+                                        title="Sửa">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <!-- XÓA: button ajax -->
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger delete-btn"
+                                        data-id="@item.UserId"
+                                        title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-people fs-1 d-block mb-2"></i>
+                                Không có tài khoản nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(function () {
+    var tokenEl = document.querySelector('#token-form input[name="__RequestVerificationToken"]');
+    var token = tokenEl ? tokenEl.value : '';
+
+    // TOGGLE ACTIVE
+    document.querySelectorAll('.toggle-active').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+            var id = this.getAttribute('data-id');
+            var self = this;
+            fetch('/admin/users/toggle-active/' + id, {
+                method: 'POST',
+                headers: { 'RequestVerificationToken': token }
+            })
+            .then(function (r) {
+                if (!r.ok) throw new Error();
+            })
+            .catch(function () {
+                alert('Không thể đổi trạng thái!');
+                self.checked = !self.checked;
+            });
+        });
+    });
+
+    // XÓA AJAX
+    document.querySelectorAll('.delete-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var id = this.getAttribute('data-id');
+            if (!confirm('Bạn có chắc muốn xóa tài khoản này?')) return;
+            var self = this;
+            self.disabled = true;
+            fetch('/admin/users/delete/' + id, {
+                method: 'POST',
+                headers: { 'RequestVerificationToken': token }
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                if (res.success) {
+                    var row = document.getElementById('row-' + id);
+                    if (row) row.remove();
+                } else {
+                    alert(res.message || 'Lỗi khi xóa!');
+                    self.disabled = false;
+                }
+            })
+            .catch(function () {
+                alert('Lỗi kết nối!');
+                self.disabled = false;
+            });
+        });
+    });
+})();
+</script>
+} *@
+
+@model IEnumerable<web_fastfood_Snakoo.Models.User>
+
+@{
+    ViewData["Title"] = "Quản lý Người Dùng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var currentRole = ViewBag.RoleFilter as string ?? "";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Quản Lý Người Dùng</h5>
+        <small class="text-muted">Tổng cộng @Model.Count() tài khoản</small>
+    </div>
+    <button type="button" class="btn btn-danger"
+            onclick="window.location.href='/admin/users/create'">
+        <i class="bi bi-plus-lg me-1"></i> Thêm Tài Khoản
+    </button>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<form id="token-form" style="display:none">@Html.AntiForgeryToken()</form>
+
+<!-- SEARCH & FILTER -->
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-3">
+        <form method="get" action="/admin/users" class="d-flex gap-2 align-items-center flex-wrap">
+            <div class="flex-grow-1 position-relative">
+                <i class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-muted"
+                   style="pointer-events:none"></i>
+                <input type="text" name="search" value="@ViewBag.Search"
+                       class="form-control ps-5" placeholder="Tìm tên hoặc email..." />
+            </div>
+            <select name="roleFilter" class="form-select" style="width:180px">
+                <option value="">-- Tất cả vai trò --</option>
+                <option value="Admin" selected="@(currentRole == "Admin" ? "selected" : null)">Admin</option>
+                <option value="Customer" selected="@(currentRole == "Customer" ? "selected" : null)">Customer</option>
+            </select>
+            <button type="submit" class="btn btn-danger px-3">
+                <i class="bi bi-funnel me-1"></i> Lọc
+            </button>
+            <button type="button" class="btn btn-outline-secondary px-3"
+                    onclick="window.location.href='/admin/users'">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- TABLE -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="border-bottom">
+                    <tr class="text-uppercase small text-muted">
+                        <th class="ps-4 py-3">Họ Tên</th>
+                        <th class="py-3">Email</th>
+                        <th class="py-3">SĐT</th>
+                        <th class="py-3">Vai Trò</th>
+                        <th class="py-3">Ngày Tạo</th>
+                        <th class="py-3">Trạng Thái</th>
+                        <th class="py-3 text-end pe-4">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var initials = string.IsNullOrEmpty(item.FullName) ? "?" :
+                        item.FullName.Trim().Split(' ').Last().Substring(0, 1).ToUpper();
+                        var colors = new[] { "#e57373", "#64b5f6", "#81c784", "#ffb74d", "#ba68c8", "#4dd0e1" };
+                        var avatarColor = colors[Math.Abs((item.FullName ?? "").GetHashCode()) % colors.Length];
+                        var isAdmin = item.Role?.RoleName == "Admin";
+
+                        <tr id="row-@item.UserId">
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    @if (!string.IsNullOrEmpty(item.Avatar))
+                                    {
+                                        <img src="/images/avatars/@item.Avatar"
+                                             class="rounded-circle" width="42" height="42"
+                                             style="object-fit:cover"
+                                             onerror="this.style.display='none'" />
+                                    }
+                                    else
+                                    {
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0"
+                                             style="width:42px;height:42px;background:@avatarColor;font-size:15px">
+                                            @initials
+                                        </div>
+                                    }
+                                    <div>
+                                        <div class="fw-semibold">@item.FullName</div>
+                                        @if (!string.IsNullOrEmpty(item.Address))
+                                        {
+                                            <small class="text-muted">
+                                                @(item.Address.Length > 30 ? item.Address.Substring(0, 30) + "…" : item.Address)
+                                            </small>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-muted">@item.Email</td>
+                            <td class="text-muted">@(string.IsNullOrEmpty(item.Phone) ? "—" : item.Phone)</td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-1"
+                                      style="@(isAdmin ? "background:#fff3e0;color:#e65100" : "background:#e3f2fd;color:#1565c0")">
+                                    @(item.Role?.RoleName ?? "—")
+                                </span>
+                            </td>
+                            <td class="text-muted">@item.CreatedAt.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input toggle-active"
+                                               type="checkbox" role="switch"
+                                               style="width:2.5em;height:1.3em;cursor:pointer"
+                                               data-id="@item.UserId"
+                                               @(item.IsActive ? "checked" : "") />
+                                    </div>
+
+                                    <span class="status-text fw-semibold @(item.IsActive ? "text-success" : "text-danger")">
+                                        @(item.IsActive ? "Hoạt động" : "Bị khóa")
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary me-1"
+                                        onclick="window.location.href='/admin/users/details/@item.UserId'"
+                                        title="Chi tiết">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-warning me-1"
+                                        onclick="window.location.href='/admin/users/edit/@item.UserId'"
+                                        title="Sửa">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger delete-btn"
+                                        data-id="@item.UserId"
+                                        data-name="@item.FullName"
+                                        title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-people fs-1 d-block mb-2"></i>
+                                Không có tài khoản nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+    <div id="liveToast" class="toast align-items-center text-bg-success border-0">
+        <div class="d-flex">
+            <div class="toast-body">
+                Thành công
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var tokenEl = document.querySelector('#token-form input[name="__RequestVerificationToken"]');
+            var token = tokenEl ? tokenEl.value : '';
+
+            // TOGGLE ACTIVE
+            // document.querySelectorAll('.toggle-active').forEach(function (cb) {
+            //     cb.addEventListener('change', function () {
+            //         var id = this.getAttribute('data-id');
+            //         var self = this;
+            //         fetch('/admin/users/toggle-active/' + id, {
+            //             method: 'POST',
+            //             headers: { 'RequestVerificationToken': token }
+            //         })
+            //         .then(function (r) {
+            //             if (!r.ok) throw new Error();
+            //         })
+            //         .catch(function () {
+            //             alert('Không thể đổi trạng thái!');
+            //             self.checked = !self.checked;
+            //         });
+            //     });
+            // });
+                    // TOGGLE ACTIVE
+        document.querySelectorAll('.toggle-active').forEach(function (cb) {
+            cb.addEventListener('change', function () {
+
+                var id = this.getAttribute('data-id');
+                var self = this;
+                var statusText = this.closest('td').querySelector('.status-text');
+
+                fetch('/admin/users/toggle-active/' + id, {
+                    method: 'POST',
+                    headers: { 'RequestVerificationToken': token }
+                })
+                .then(function (r) {
+                    if (!r.ok) throw new Error();
+
+                    if (self.checked) {
+                        statusText.textContent = "Hoạt động";
+                        statusText.classList.remove("text-danger");
+                        statusText.classList.add("text-success");
+                        showToast("Tài khoản đã được mở khóa");
+                    } else {
+                        statusText.textContent = "Bị khóa";
+                        statusText.classList.remove("text-success");
+                        statusText.classList.add("text-danger");
+                        showToast("Tài khoản đã bị khóa");
+                    }
+                })
+                .catch(function () {
+                    alert('Không thể đổi trạng thái!');
+                    self.checked = !self.checked;
+                });
+            });
+        });
+
+            // XÓA AJAX
+            document.querySelectorAll('.delete-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var id   = this.getAttribute('data-id');
+                    var name = this.getAttribute('data-name');
+                    if (!confirm('Bạn có chắc muốn xóa tài khoản "' + name + '"?')) return;
+                    var self = this;
+                    self.disabled = true;
+                    fetch('/admin/users/delete/' + id, {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token }
+                    })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (res.success) {
+                            var row = document.getElementById('row-' + id);
+                            if (row) row.remove();
+                        } else {
+                            alert(res.message || 'Lỗi khi xóa!');
+                            self.disabled = false;
+                        }
+                    })
+                    .catch(function () {
+                        alert('Lỗi kết nối!');
+                        self.disabled = false;
+                    });
+                });
+            });
+        })();
+                function showToast(message) {
+            var toastEl = document.getElementById('liveToast');
+            toastEl.querySelector('.toast-body').textContent = message;
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    </script>
+}

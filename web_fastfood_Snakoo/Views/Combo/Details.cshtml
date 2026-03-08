@@ -1,0 +1,336 @@
+﻿@* @model web_fastfood_Snakoo.Models.Combo
+@{
+    ViewData["Title"] = Model.ComboName;
+}
+
+<div class="container my-5">
+
+    <div class="mb-3 text-muted">
+        Trang chủ › SNACKOO › @Model.ComboName
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <img src="~/images/combos/@Model.Image"
+                 class="img-fluid rounded shadow-sm w-100"
+                 style="max-height:420px; object-fit:contain;">
+        </div>
+
+        <div class="col-md-6">
+            <h3 class="fw-bold">@Model.ComboName</h3>
+
+            <div class="text-muted mb-1">
+                📍 SNACKOO – TP. HCM
+            </div>
+
+            <div class="new-price fs-4 mb-3">
+                @Model.Price.ToString("N0") đ
+            </div>
+
+            <button class="btn btn-danger btn-lg px-4">
+                <i class="bi bi-cart-plus"></i> Thêm combo
+            </button>
+        </div>
+    </div>
+
+    <!-- COMBO ITEMS -->
+    <div class="mt-5">
+        <h5>Combo bao gồm</h5>
+
+        @if (Model.ComboDetails != null && Model.ComboDetails.Any())
+        {
+            <ul class="list-group">
+                @foreach (var item in Model.ComboDetails)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>
+                            @(item.Food != null ? item.Food.FoodName : "Món không tồn tại")
+                        </span>
+                        <span>x @item.Quantity</span>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="text-muted">Combo chưa có món.</p>
+        }
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="mt-4">
+        <h5>Đánh giá</h5>
+
+        @if (Model.ComboReviews != null && Model.ComboReviews.Any())
+        {
+            @foreach (var r in Model.ComboReviews)
+            {
+                <div class="border-bottom py-2">
+                    <strong>@r.User?.FullName</strong>
+                    <span class="text-warning ms-2">@r.Rating ★</span>
+                    <div class="text-muted">@r.Comment</div>
+                </div>
+            }
+        }
+        else
+        {
+            <p class="text-muted">Chưa có đánh giá</p>
+        }
+    </div>
+
+</div> *@
+@model web_fastfood_Snakoo.Models.Combo
+@{
+    ViewData["Title"] = Model.ComboName;
+
+    var lastPrice = Model.ComboPriceHistories?
+        .OrderByDescending(p => p.ChangedAt)
+        .FirstOrDefault();
+}
+
+<div class="container my-5">
+
+    <!-- BREADCRUMB -->
+    <nav class="mb-4 small text-muted">
+        Trang chủ <span class="mx-1">›</span>
+        Combo <span class="mx-1">›</span>
+        <span class="text-dark">@Model.ComboName</span>
+    </nav>
+
+    <div class="row g-5">
+
+        <!-- LEFT IMAGE -->
+        <div class="col-lg-6">
+            <div class="border rounded p-3 bg-white shadow-sm text-center">
+                <img src="~/images/combos/@Model.Image"
+                     class="img-fluid w-100"
+                     style="height:420px; object-fit:contain;">
+            </div>
+        </div>
+
+        <!-- RIGHT INFO -->
+        <div class="col-lg-6">
+
+            <h2 class="fw-bold mb-2">@Model.ComboName</h2>
+
+            <!-- Rating -->
+            <div class="mb-3">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    if (i <= Math.Round(Model.AverageRating))
+                    {
+                        <i class="bi bi-star-fill text-warning"></i>
+                    }
+                    else
+                    {
+                        <i class="bi bi-star text-warning"></i>
+                    }
+                }
+                <span class="ms-2 text-muted">
+                    @Model.AverageRating.ToString("0.0") | @Model.ReviewCount đánh giá
+                </span>
+            </div>
+
+            <!-- PRICE -->
+            <div class="bg-light p-3 rounded mb-4">
+                @if (lastPrice != null && lastPrice.OldPrice > Model.Price)
+                {
+                    <div class="text-decoration-line-through text-muted">
+                        @lastPrice.OldPrice.ToString("N0") đ
+                    </div>
+                }
+
+                <div class="fs-3 fw-bold text-danger">
+                    @Model.Price.ToString("N0") đ
+                </div>
+
+                <small class="text-muted">Giá đã bao gồm VAT</small>
+            </div>
+
+            <!-- DESCRIPTION -->
+            <div class="mb-4">
+                <p class="text-muted">@Model.Description</p>
+            </div>
+
+            <!-- QUANTITY + BUTTON -->
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+
+                <div class="input-group" style="width:140px;">
+                    <button type="button" class="btn btn-outline-secondary" id="minusBtn">-</button>
+                    <input type="text" class="form-control text-center" id="quantityInput" value="1">
+                    <button type="button" class="btn btn-outline-secondary" id="plusBtn">+</button>
+                </div>
+
+                <div class="d-flex gap-3">
+                    <button type="button"
+                            class="btn btn-danger btn-lg px-5"
+                            id="addToCartBtn"
+                            data-id="@Model.ComboId">
+                        <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-outline-danger btn-lg px-5"
+                            id="buyNowBtn"
+                            data-id="@Model.ComboId">
+                        <i class="bi bi-bag-check"></i> Đặt hàng ngay
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB SECTION -->
+    <div class="mt-5">
+        <ul class="nav nav-tabs">
+            <li class="nav-item">
+                <button class="nav-link active"
+                        data-bs-toggle="tab"
+                        data-bs-target="#description">
+                    Mô tả sản phẩm
+                </button>
+            </li>
+
+            <li class="nav-item">
+                <button class="nav-link"
+                        data-bs-toggle="tab"
+                        data-bs-target="#reviews">
+                    Đánh giá (@Model.ReviewCount)
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content border border-top-0 p-4">
+
+            <!-- DESCRIPTION -->
+            <div class="tab-pane fade show active" id="description">
+
+                <p class="text-muted">@Model.Description</p>
+
+                <hr />
+
+                <h6>Combo bao gồm:</h6>
+
+                @if (Model.ComboDetails != null && Model.ComboDetails.Any())
+                {
+                    <ul>
+                        @foreach (var item in Model.ComboDetails)
+                        {
+                            <li>
+                                @(item.Food?.FoodName ?? "Món không tồn tại")
+                                (x @item.Quantity)
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted">Combo chưa có món.</p>
+                }
+            </div>
+
+            <!-- REVIEWS -->
+            <div class="tab-pane fade" id="reviews">
+
+                @if (Model.ComboReviews != null && Model.ComboReviews.Any())
+                {
+                    @foreach (var r in Model.ComboReviews)
+                    {
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <strong>@(r.User?.FullName ?? "Khách")</strong>
+                                <small class="text-muted">
+                                    @r.CreatedAt.ToString("dd/MM/yyyy")
+                                </small>
+                            </div>
+
+                            <div class="text-warning mb-1">
+                                @for (int i = 1; i <= r.Rating; i++)
+                                {
+                                    <i class="bi bi-star-fill"></i>
+                                }
+                            </div>
+
+                            <div class="text-muted">@r.Comment</div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">Chưa có đánh giá nào.</p>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+
+        const minusBtn = document.getElementById("minusBtn");
+        const plusBtn = document.getElementById("plusBtn");
+        const quantityInput = document.getElementById("quantityInput");
+
+        minusBtn.addEventListener("click", function () {
+            let value = parseInt(quantityInput.value) || 1;
+            if (value > 1) value--;
+            quantityInput.value = value;
+        });
+
+        plusBtn.addEventListener("click", function () {
+            let value = parseInt(quantityInput.value) || 1;
+            value++;
+            quantityInput.value = value;
+        });
+
+        function addToCart(comboId, quantity, redirectToCheckout = false) {
+
+            fetch('/Account/CheckLogin', {
+                method: 'GET',
+                credentials: 'include'
+            })
+            .then(res => res.json())
+            .then(data => {
+
+                if (data.isAuthenticated) {
+
+                    fetch(`/Cart/AddCombo?id=${comboId}&quantity=${quantity}`)
+                    .then(res => {
+
+                        if (res.ok) {
+
+                            if (redirectToCheckout) {
+                                window.location.href = "/Order/Checkout";
+                            } else {
+                                alert("Đã thêm combo vào giỏ hàng!");
+                                location.reload();
+                            }
+
+                        } else {
+                            alert("Có lỗi xảy ra!");
+                        }
+                    });
+
+                } else {
+                    const currentUrl = encodeURIComponent(window.location.href);
+                    alert("Vui lòng đăng nhập!");
+                    window.location.href = `/Account/Login?returnUrl=${currentUrl}`;
+                }
+            });
+        }
+
+        document.getElementById("addToCartBtn").addEventListener("click", function () {
+            const comboId = this.dataset.id;
+            const quantity = quantityInput.value || 1;
+            addToCart(comboId, quantity, false);
+        });
+
+        document.getElementById("buyNowBtn").addEventListener("click", function () {
+            const comboId = this.dataset.id;
+            const quantity = quantityInput.value || 1;
+            addToCart(comboId, quantity, true);
+        });
+
+    </script>
+}

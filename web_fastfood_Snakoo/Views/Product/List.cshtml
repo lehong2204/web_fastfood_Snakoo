@@ -1,0 +1,881 @@
+﻿@* @model List<web_fastfood_Snakoo.Models.Food>
+@using web_fastfood_Snakoo.Models
+
+@{
+    var categories = ViewBag.Categories as List<Category>;
+    var currentCat = ViewBag.CurrentCategory;
+}
+
+<!-- ===== STYLE GIỐNG HOME ===== -->
+<style>
+    .buy-card {
+        border-radius: 10px;
+        border: 1px solid #eee;
+        padding: 12px;
+        background: #fff;
+        transition: .25s;
+        position: relative;
+    }
+
+        .buy-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 22px rgba(0,0,0,.08);
+        }
+
+        .buy-card img {
+            width: 100%;
+            height: 210px;
+            object-fit: contain;
+            display: block;
+        }
+
+    .buy-cart {
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
+        width: 40px;
+        height: 40px;
+        background: #fff;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 14px rgba(0,0,0,.18);
+        cursor: pointer;
+        z-index: 10;
+        transition: .25s;
+    }
+
+        .buy-cart i {
+            font-size: 18px;
+            color: #e60000;
+        }
+
+    .old-price {
+        font-size: 13px;
+        color: #999;
+        text-decoration: line-through;
+        margin-bottom: 2px;
+    }
+
+    .new-price {
+        font-size: 16px;
+        font-weight: 700;
+        color: #e60000;
+    }
+
+    .product-rating {
+        font-size: 13px;
+        color: #555;
+        margin-top: 4px;
+    }
+
+        .product-rating span {
+            margin-left: 6px;
+            color: #777;
+        }
+
+    .buytoday-title {
+        display: inline-block;
+        background: linear-gradient(135deg, #e60000, #ff3b3b);
+        color: #fff;
+        padding: 10px 28px;
+        border-radius: 999px;
+        font-size: 22px;
+        font-weight: 700;
+        box-shadow: 0 8px 18px rgba(230,0,0,.45);
+    }
+
+    .buytoday-cat {
+        padding: 8px 18px;
+        border-radius: 6px;
+        background: #f3f3f3;
+        font-weight: 500;
+        color: #000;
+        text-decoration: none;
+    }
+
+        .buytoday-cat.active {
+            background: #212529;
+            color: #fff;
+        }
+
+    /* ===== CATEGORY BAR ===== */
+    .category-wrapper {
+        position: sticky;
+        top: 140px; /* tăng lên cho nó tụt xuống nữa */
+        z-index: 999;
+        background: transparent;
+    }
+
+    /* thanh nền trắng */
+    .category-bar {
+        background: #fff;
+        border-radius: 16px;
+        padding: 18px 0;
+        box-shadow: 0 10px 28px rgba(0,0,0,.06);
+    }
+
+    /* khung chứa icon */
+    .category-inner {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    /* hàng icon cách đều */
+    .category-row {
+        display: flex;
+        justify-content: space-between; /* cách đều */
+        align-items: center;
+    }
+
+    /* item */
+    .category-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        color: #333;
+        font-size: 14px;
+        transition: .2s;
+    }
+
+        .category-item img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+        }
+
+        .category-item:hover {
+            transform: translateY(-3px);
+        }
+
+        .category-item.active span {
+            color: #e60000;
+            font-weight: 600;
+        }
+
+    .product-title {
+        background: #1f2937;
+        color: #fff;
+        padding: 10px 22px;
+        border-radius: 8px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .sort-box {
+        width: 180px;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        padding: 8px 10px;
+        font-size: 14px;
+    }
+</style>
+
+<!-- ===== BANNER ===== -->
+<div class="container-fluid px-0 mb-4">
+    <img src="~/images/banner/banner2.jpg"
+         class="w-100"
+         style="height:320px; object-fit:cover;">
+</div>
+
+<!-- ===== CATEGORY ICON ===== -->
+<div class="container category-wrapper mb-4">
+    <div class="category-bar">
+        <div class="category-inner">
+            <div class="category-row">
+
+                <a asp-action="Index"
+                   class="category-item @(currentCat == null ? "active" : "")">
+                    <img src="~/images/icons/all.png">
+                    <span>Mua gì hôm nay</span>
+                </a>
+
+                <a asp-action="Index" asp-route-categoryId="1"
+                   class="category-item @(currentCat == 1 ? "active" : "")">
+                    <img src="~/images/icons/burger.png">
+                    <span>Burger</span>
+                </a>
+
+                <a asp-action="Index" asp-route-categoryId="2"
+                   class="category-item @(currentCat == 2 ? "active" : "")">
+                    <img src="~/images/icons/chicken.png">
+                    <span>Gà rán</span>
+                </a>
+
+                <a asp-action="Index" asp-route-categoryId="3"
+                   class="category-item @(currentCat == 3 ? "active" : "")">
+                    <img src="~/images/icons/combo.png">
+                    <span>Combo</span>
+                </a>
+
+                <a asp-action="Index" asp-route-categoryId="4"
+                   class="category-item @(currentCat == 4 ? "active" : "")">
+                    <img src="~/images/icons/spaghetti.png">
+                    <span>Mỳ Ý</span>
+                </a>
+
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ===== FILTER + TITLE ===== -->
+<div class="container mb-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+        <!-- SORT -->
+        <div>
+            <select class="form-select sort-box">
+                <option>Bán chạy</option>
+                <option>Giá tăng dần</option>
+                <option>Giá giảm dần</option>
+                <option>Mới nhất</option>
+            </select>
+        </div>
+
+        <!-- TITLE CENTER -->
+        <div class="text-center flex-grow-1">
+            <span class="product-title">Sản phẩm 365 Fresh</span>
+        </div>
+
+        <!-- placeholder để cân layout -->
+        <div style="width:180px"></div>
+
+    </div>
+
+</div>
+    <!-- ===== GRID PRODUCT ===== -->
+    <div class="row g-4">
+
+        @foreach (var food in Model)
+        {
+            var lastPrice = food.FoodPriceHistories?
+            .OrderByDescending(p => p.ChangedAt)
+            .FirstOrDefault();
+
+            <div class="col-6 col-md-3">
+
+                <a asp-controller="Food"
+                   asp-action="Details"
+                   asp-route-id="@food.FoodId"
+                   class="text-decoration-none text-dark">
+
+                    <div class="buy-card h-100">
+
+                        <div class="position-relative">
+
+                            <img src="~/images/foods/@food.Image"
+                                 alt="@food.FoodName">
+
+                            <div class="buy-cart open-cart-popup"
+                                 data-id="@food.FoodId"
+                                 data-name="@food.FoodName"
+                                 data-price="@food.Price"
+                                 data-image="@food.Image"
+                                 data-type="Food">
+                                <i class="bi bi-cart"></i>
+                            </div>
+
+                        </div>
+
+                        <h6 class="mt-2 mb-1">@food.FoodName</h6>
+
+                        @if (lastPrice != null && lastPrice.OldPrice > food.Price)
+                        {
+                            <div class="old-price">
+                                @lastPrice.OldPrice.ToString("N0") đ
+                            </div>
+                        }
+
+                        <div class="new-price">
+                            @food.Price.ToString("N0") đ
+                        </div>
+
+                        <div class="product-rating">
+                            @for (int r = 1; r <= 5; r++)
+                            {
+                                if (r <= Math.Round(food.AverageRating))
+                                {
+                                    <i class="bi bi-star-fill text-warning"></i>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-star text-warning"></i>
+                                }
+                            }
+                            <span>
+                                @food.AverageRating.ToString("0.0") |
+                                @food.ReviewCount đánh giá
+                            </span>
+                        </div>
+
+                    </div>
+                </a>
+            </div>
+        }
+
+    </div>
+
+</div>
+
+<!-- ===== JS ADD CART ===== -->
+<script>
+    document.querySelectorAll(".open-cart-popup").forEach(btn => {
+        btn.addEventListener("click", function (e) {
+            e.preventDefault();
+            const name = this.dataset.name;
+            alert("Đã thêm vào giỏ: " + name);
+        });
+    });
+</script> *@
+@model List<web_fastfood_Snakoo.Models.ProductVM>
+@using web_fastfood_Snakoo.Models
+
+@{
+    var currentType = ViewBag.CurrentType as string;
+}
+
+<style>
+    .buy-card {
+        border-radius: 10px;
+        border: 1px solid #eee;
+        padding: 12px;
+        background: #fff;
+        transition: .25s;
+        position: relative;
+    }
+
+        .buy-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 22px rgba(0,0,0,.08);
+        }
+
+        .buy-card img {
+            width: 100%;
+            height: 210px;
+            object-fit: contain;
+            display: block;
+        }
+
+    .buy-cart {
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
+        width: 40px;
+        height: 40px;
+        background: #fff;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 14px rgba(0,0,0,.18);
+        cursor: pointer;
+        z-index: 10;
+        transition: .25s;
+    }
+
+        .buy-cart i {
+            font-size: 18px;
+            color: #e60000;
+        }
+
+    .old-price {
+        font-size: 13px;
+        color: #999;
+        text-decoration: line-through;
+        margin-bottom: 2px;
+    }
+
+    .new-price {
+        font-size: 16px;
+        font-weight: 700;
+        color: #e60000;
+    }
+
+    .product-rating {
+        font-size: 13px;
+        color: #555;
+        margin-top: 4px;
+    }
+
+        .product-rating span {
+            margin-left: 6px;
+            color: #777;
+        }
+
+    .buytoday-title {
+        display: inline-block;
+        background: linear-gradient(135deg, #e60000, #ff3b3b);
+        color: #fff;
+        padding: 10px 28px;
+        border-radius: 999px;
+        font-size: 22px;
+        font-weight: 700;
+        box-shadow: 0 8px 18px rgba(230,0,0,.45);
+    }
+
+    .buytoday-cat {
+        padding: 8px 18px;
+        border-radius: 6px;
+        background: #f3f3f3;
+        font-weight: 500;
+        color: #000;
+        text-decoration: none;
+    }
+
+        .buytoday-cat.active {
+            background: #212529;
+            color: #fff;
+        }
+
+    /* ===== CATEGORY BAR ===== */
+    .category-wrapper {
+        position: sticky;
+        top: 140px; /* tăng lên cho nó tụt xuống nữa */
+        z-index: 999;
+        background: transparent;
+    }
+
+    /* thanh nền trắng */
+    .category-bar {
+        background: #fff;
+        border-radius: 16px;
+        padding: 18px 0;
+        box-shadow: 0 10px 28px rgba(0,0,0,.06);
+    }
+
+    /* khung chứa icon */
+    .category-inner {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    /* hàng icon cách đều */
+    .category-row {
+        display: flex;
+        justify-content: space-between; /* cách đều */
+        align-items: center;
+    }
+
+    /* item */
+    .category-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        color: #333;
+        font-size: 14px;
+        transition: .2s;
+    }
+
+        .category-item img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+        }
+
+        .category-item:hover {
+            transform: translateY(-3px);
+        }
+
+        .category-item.active span {
+            color: #e60000;
+            font-weight: 600;
+        }
+
+    .product-title {
+        background: #1f2937;
+        color: #fff;
+        padding: 10px 22px;
+        border-radius: 8px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .sort-box {
+        width: 180px;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        padding: 8px 10px;
+        font-size: 14px;
+    }
+</style>
+
+<!-- ===== BANNER ===== -->
+<div class="container-fluid px-0 mb-5">
+    <img src="~/images/banner/banner2.jpg"
+         class="w-100"
+         style="height:320px; object-fit:cover;">
+</div>
+
+<!-- ===== CATEGORY ===== -->
+<div class="container category-wrapper mb-5">
+    <div class="category-bar">
+        <div class="category-inner">
+            <div class="category-row">
+
+                <a asp-action="Index"
+                   class="category-item @(currentType == null ? "active" : "")">
+                    <img src="~/images/icons/all.png">
+                    <span>Mua gì hôm nay</span>
+                </a>
+
+                <a asp-action="Index" asp-route-type="Burger"
+                   class="category-item @(currentType == "Burger" ? "active" : "")">
+                    <img src="~/images/icons/burger.png">
+                    <span>Burger</span>
+                </a>
+
+                <a asp-action="Index" asp-route-type="Ga"
+                   class="category-item @(currentType == "Ga" ? "active" : "")">
+                    <img src="~/images/icons/chicken.png">
+                    <span>Gà rán</span>
+                </a>
+
+                <a asp-action="Index" asp-route-type="Combo"
+                   class="category-item @(currentType == "Combo" ? "active" : "")">
+                    <img src="~/images/icons/combo.png">
+                    <span>Combo</span>
+                </a>
+
+                <a asp-action="Index" asp-route-type="My"
+                   class="category-item @(currentType == "My" ? "active" : "")">
+                    <img src="~/images/icons/spaghetti.png">
+                    <span>Mỳ Ý</span>
+                </a>
+                
+                <a asp-action="Index"
+                   asp-route-categoryId="100"
+                   class="category-item @(ViewBag.CurrentCategory == 100 ? "active" : "")">
+                    <img src="~/images/icons/food.png">
+                    <span>Đồ ăn</span>
+                </a>
+
+                <a asp-action="Index"
+                   asp-route-categoryId="200"
+                   class="category-item @(ViewBag.CurrentCategory == 200 ? "active" : "")">
+                    <img src="~/images/icons/drink.png">
+                    <span>Nước uống</span>
+                </a>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@* <!-- ===== FILTER ===== -->
+<div class="container mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+
+        <select id="sortSelect" class="form-select sort-box">
+            <option value="popular" selected="@(ViewBag.CurrentSort == "popular")">Bán chạy</option>
+            <option value="price_asc" selected="@(ViewBag.CurrentSort == "price_asc")">Giá tăng dần</option>
+            <option value="price_desc" selected="@(ViewBag.CurrentSort == "price_desc")">Giá giảm dần</option>
+            <option value="newest" selected="@(ViewBag.CurrentSort == "newest")">Mới nhất</option>
+        </select>
+
+        <span class="product-title">
+            @ViewBag.TotalProducts sản phẩm
+        </span>
+
+        <div style="width:180px"></div>
+    </div>
+</div> *@
+<!-- ===== FILTER ===== -->
+<div class="container mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+
+        <!-- SORT -->
+        <select id="sortSelect" class="form-select sort-box">
+            <option value="popular" selected="@(ViewBag.CurrentSort == "popular")">Bán chạy</option>
+            <option value="price_asc" selected="@(ViewBag.CurrentSort == "price_asc")">Giá tăng dần</option>
+            <option value="price_desc" selected="@(ViewBag.CurrentSort == "price_desc")">Giá giảm dần</option>
+            <option value="newest" selected="@(ViewBag.CurrentSort == "newest")">Mới nhất</option>
+        </select>
+
+        <!-- ⭐ COMBO LỌC ĐỒ UỐNG (CHỈ HIỆN KHI category = 200) -->
+        @if (ViewBag.CurrentCategory == 200)
+        {
+            <select id="drinkFilter" class="form-select sort-box">
+                <option value="">Tất cả đồ uống</option>
+                <option value="Coca" selected="@(ViewBag.CurrentKeyword == "Coca")">Coca</option>
+                <option value="Pepsi" selected="@(ViewBag.CurrentKeyword == "Pepsi")">Pepsi</option>
+                <option value="Trà sữa" selected="@(ViewBag.CurrentKeyword == "Trà sữa")">Trà sữa</option>
+            </select>
+        }
+        else
+        {
+            <div style="width:180px"></div>
+        }
+
+        <span class="product-title">
+            @ViewBag.TotalProducts sản phẩm
+        </span>
+
+        <div style="width:180px"></div>
+    </div>
+</div>
+
+<!-- ===== PRODUCT GRID ===== -->
+<div class="container">
+    <div class="row g-4" id="product-list">
+
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                var folder = item.Type == "Combo" ? "combos" : "foods";
+                var controller = item.Type == "Combo" ? "Combo" : "Food";
+
+                <div class="col-6 col-md-3">
+                    <a asp-controller="@controller"
+                       asp-action="Details"
+                       asp-route-id="@item.Id"
+                       class="text-decoration-none text-dark">
+
+                        <div class="buy-card h-100">
+                            <div class="position-relative">
+
+                                <img src="~/images/@folder/@item.Image"
+                                     alt="@item.Name">
+
+                                <div class="buy-cart open-cart-popup"
+                                     data-id="@item.Id"
+                                     data-name="@item.Name"
+                                     data-price="@item.Price"
+                                     data-image="@item.Image"
+                                     data-type="@item.Type">
+                                    <i class="bi bi-cart"></i>
+                                </div>
+
+                            </div>
+
+                            <h6 class="mt-2 mb-1">@item.Name</h6>
+
+                            @if (item.OldPrice != null && item.OldPrice > item.Price)
+                            {
+                                <div class="old-price">
+                                    @item.OldPrice.Value.ToString("N0") đ
+                                </div>
+                            }
+
+                            <div class="new-price">
+                                @item.Price.ToString("N0") đ
+                            </div>
+
+                            <div class="product-rating">
+                                @for (int r = 1; r <= 5; r++)
+                                {
+                                    if (r <= Math.Round(item.AverageRating))
+                                    {
+                                        <i class="bi bi-star-fill text-warning"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-star text-warning"></i>
+                                    }
+                                }
+                                <span>
+                                    @item.AverageRating.ToString("0.0") |
+                                    @item.ReviewCount đánh giá
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center py-5">
+                <h4 style="color:#666;">Không có sản phẩm nào</h4>
+                <p style="color:#999;">Hãy thử chọn danh mục khác nha</p>
+            </div>
+        }
+
+    </div>
+
+    @if (ViewBag.HasMore)
+    {
+        <div class="text-center mt-4">
+            <button id="loadMoreBtn" class="btn btn-dark px-4">
+                Xem thêm
+            </button>
+        </div>
+    }
+</div>
+<!-- ===== JS ADD CART ===== -->
+<script>
+    document.addEventListener("click", function (e) {
+        if (e.target.closest(".open-cart-popup")) {
+            e.preventDefault();
+            const name = e.target.closest(".open-cart-popup").dataset.name;
+            alert("Đã thêm vào giỏ: " + name);
+        }
+    });
+</script>
+
+@* <script>
+    document.getElementById("sortSelect").addEventListener("change", function () {
+
+        const sort = this.value;
+        const type = "@ViewBag.CurrentType";
+
+        let url = `/Product?sort=${sort}`;
+
+        if (type)
+            url += `&type=${type}`;
+
+        window.location.href = url;
+    });
+</script>
+
+<!-- ===== LOAD MORE ===== -->
+<script>
+    let page = @ViewBag.Page;
+
+    document.getElementById("loadMoreBtn")?.addEventListener("click", function () {
+
+        page++;
+
+        const btn = this;
+        btn.innerHTML = "Đang tải...";
+        btn.disabled = true;
+
+        const type = "@ViewBag.CurrentType";
+        const sort = "@ViewBag.CurrentSort";
+
+        fetch(`/Product/LoadMore?page=${page}&type=${type}&sort=${sort}`)
+            .then(res => res.text())
+            .then(html => {
+
+                if (html.trim() === "") {
+                    btn.remove();
+                    return;
+                }
+
+                document
+                    .getElementById("product-list")
+                    .insertAdjacentHTML("beforeend", html);
+
+                btn.innerHTML = "Xem thêm";
+                btn.disabled = false;
+            });
+    });
+</script> *@
+@* <script>
+    document.getElementById("sortSelect").addEventListener("change", function () {
+
+        const sort = this.value;
+        const type = "@ViewBag.CurrentType";
+
+        let url = `/Product?sort=${sort}`;
+
+        if (type)
+            url += `&type=${type}`;
+
+        window.location.href = url;
+    });
+</script>
+
+<!-- ===== LOAD MORE ===== -->
+<script>
+    let page = @ViewBag.Page;
+
+    document.getElementById("loadMoreBtn")?.addEventListener("click", function () {
+
+        page++;
+
+        const btn = this;
+        btn.innerHTML = "Đang tải...";
+        btn.disabled = true;
+
+        const type = "@ViewBag.CurrentType";
+        const sort = "@ViewBag.CurrentSort";
+
+        fetch(`/Product/LoadMore?page=${page}&type=${type}&sort=${sort}`)
+            .then(res => res.text())
+            .then(html => {
+
+                if (html.trim() === "") {
+                    btn.remove();
+                    return;
+                }
+
+                document
+                    .getElementById("product-list")
+                    .insertAdjacentHTML("beforeend", html);
+
+                btn.innerHTML = "Xem thêm";
+                btn.disabled = false;
+            });
+    });
+</script> *@
+<script>
+    document.getElementById("sortSelect")?.addEventListener("change", function () {
+
+        const sort = this.value;
+        const type = "@ViewBag.CurrentType";
+        const categoryId = "@ViewBag.CurrentCategory";
+
+        let url = `/Product?sort=${sort}`;
+
+        if (type)
+            url += `&type=${type}`;
+
+        if (categoryId)
+            url += `&categoryId=${categoryId}`;
+
+        window.location.href = url;
+    });
+</script>
+
+<!-- ===== LOAD MORE ===== -->
+<script>
+    let page = @ViewBag.Page;
+
+    document.getElementById("loadMoreBtn")?.addEventListener("click", function () {
+
+        page++;
+
+        const btn = this;
+        btn.innerHTML = "Đang tải...";
+        btn.disabled = true;
+
+        const type = "@ViewBag.CurrentType";
+        const sort = "@ViewBag.CurrentSort";
+        const categoryId = "@ViewBag.CurrentCategory";
+
+        let url = `/Product/LoadMore?page=${page}`;
+
+        if (type)
+            url += `&type=${type}`;
+
+        if (sort)
+            url += `&sort=${sort}`;
+
+        if (categoryId)
+            url += `&categoryId=${categoryId}`;
+
+        fetch(url)
+            .then(res => res.text())
+            .then(html => {
+
+                if (html.trim() === "") {
+                    btn.remove();
+                    return;
+                }
+
+                document
+                    .getElementById("product-list")
+                    .insertAdjacentHTML("beforeend", html);
+
+                btn.innerHTML = "Xem thêm";
+                btn.disabled = false;
+            });
+    });
+</script>

@@ -1,0 +1,1066 @@
+﻿@* @model IEnumerable<web_fastfood_Snakoo.Models.Food>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.FoodName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Price)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Description)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Image)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.AverageRating)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ReviewCount)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IsActive)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Category)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.FoodName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Price)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Description)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Image)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.AverageRating)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ReviewCount)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IsActive)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Category.CategoryId)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.FoodId">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.FoodId">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.FoodId">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table> *@
+@* @model IEnumerable<web_fastfood_Snakoo.Models.Food>
+
+@{
+    ViewData["Title"] = "Quản lý Món Ăn";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var categories = ViewBag.Categories as IEnumerable<web_fastfood_Snakoo.Models.Category> ?? Enumerable.Empty<web_fastfood_Snakoo.Models.Category>();
+}
+
+<style>
+    /* FIX toggle click */
+    .form-check-input {
+        position: relative;
+        z-index: 10;
+        pointer-events: auto;
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h4 class="fw-bold mb-1">Quản Lý Món Ăn</h4>
+        <p class="text-muted small mb-0">Tổng cộng @Model.Count() món ăn</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Foods" asp-action="Create"
+       class="btn btn-danger">
+        <i class="bi bi-plus-lg me-1"></i> Thêm Món Ăn
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-3">
+        <form method="get" asp-action="Index" class="d-flex gap-2 align-items-center">
+            <div class="flex-grow-1 position-relative">
+                <i class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-muted"></i>
+                <input type="text" name="search" value="@ViewBag.Search"
+                       class="form-control ps-5"
+                       placeholder="Tìm tên món ăn..." />
+            </div>
+            <select name="categoryId" class="form-select" style="width:220px">
+                <option value="">-- Tất cả danh mục --</option>
+                @foreach (var cat in categories)
+                {
+                    <option value="@cat.CategoryId"
+                            selected="@(ViewBag.CategoryId != null && ViewBag.CategoryId.ToString() == cat.CategoryId.ToString() ? "selected" : null)">
+                        @cat.CategoryName
+                    </option>
+                }
+            </select>
+            <button type="submit" class="btn btn-danger px-3">
+                <i class="bi bi-funnel me-1"></i> Lọc
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary px-3">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+        </form>
+    </div>
+</div>
+
+<form id="token-form">@Html.AntiForgeryToken()</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="border-bottom">
+                    <tr class="text-uppercase small text-muted">
+                        <th class="ps-4 py-3">Hình Ảnh</th>
+                        <th class="py-3">Tên Món</th>
+                        <th class="py-3">Danh Mục</th>
+                        <th class="py-3">Giá Hiện Tại</th>
+                        <th class="py-3">Trạng Thái</th>
+                        <th class="py-3 text-end pe-4">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                @if (!string.IsNullOrEmpty(item.Image))
+                                {
+                                    <img src="/images/foods/@item.Image"
+                                         class="rounded" width="56" height="56"
+                                         style="object-fit:cover"
+                                         onerror="this.src='/images/no-image.png'" />
+                                }
+                                else
+                                {
+                                    <div class="rounded bg-light d-flex align-items-center justify-content-center"
+                                         style="width:56px;height:56px">
+                                        <i class="bi bi-image text-muted"></i>
+                                    </div>
+                                }
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@item.FoodName</div>
+                                @if (!string.IsNullOrEmpty(item.Description))
+                                {
+                                    <small class="text-muted">
+                                        @(item.Description.Length > 40 ? item.Description.Substring(0, 40) + "…" : item.Description)
+                                    </small>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill"
+                                      style="background:#e8f5e9;color:#2e7d32;font-weight:500">
+                                    @item.Category?.CategoryName
+                                </span>
+                            </td>
+                            <td class="fw-semibold">
+                                @item.Price.ToString("#,##0")đ
+                            </td>
+                            <td>
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input toggle-active"
+                                           type="checkbox"
+                                           role="switch"
+                                           data-id="@item.FoodId"
+                                           @(item.IsActive ? "checked" : "") />
+                                </div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a asp-area="Admin" asp-controller="Foods" asp-action="Edit"
+                                   asp-route-id="@item.FoodId"
+                                   class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-danger delete-btn"
+                                        data-id="@item.FoodId">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                Không có món ăn nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const tokenInput = document.querySelector('#token-form input[name="__RequestVerificationToken"]');
+            const token = tokenInput ? tokenInput.value : '';
+
+            // TOGGLE ACTIVE
+            document.querySelectorAll('.toggle-active').forEach(el => {
+                el.addEventListener('click', function () {
+
+                    const id = this.dataset.id;
+                    const checkbox = this;
+
+                    fetch('/Admin/Foods/ToggleActive/' + id, {
+                        method: 'POST',
+                        headers: {
+                            'RequestVerificationToken': token
+                        }
+                    })
+                    .then(r => {
+                        if (!r.ok) throw new Error();
+                    })
+                    .catch(() => {
+                        alert('Không thể đổi trạng thái!');
+                        checkbox.checked = !checkbox.checked;
+                    });
+
+                });
+            });
+
+            // DELETE
+            document.querySelectorAll('.delete-btn').forEach(el => {
+                el.addEventListener('click', function () {
+
+                    const id = this.dataset.id;
+                    if (!confirm('Bạn có chắc muốn xóa món ăn này?')) return;
+
+                    fetch('/Admin/Foods/DeleteAjax/' + id, {
+                        method: 'POST',
+                        headers: {
+                            'RequestVerificationToken': token
+                        }
+                    })
+                    .then(r => r.json())
+                    .then(res => {
+                        if (res.success) location.reload();
+                        else alert(res.message);
+                    })
+                    .catch(() => alert('Lỗi khi xóa!'));
+
+                });
+            });
+
+        });
+    </script>
+} *@
+@* @model IEnumerable<web_fastfood_Snakoo.Models.Food>
+
+@{
+    ViewData["Title"] = "Quản lý Món Ăn";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var categories = ViewBag.Categories as IEnumerable<web_fastfood_Snakoo.Models.Category>
+                     ?? Enumerable.Empty<web_fastfood_Snakoo.Models.Category>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Quản Lý Món Ăn</h5>
+        <small class="text-muted">Tổng cộng @Model.Count() món ăn</small>
+    </div>
+
+    <button type="button" class="btn btn-danger" onclick="window.location.href='@Url.Action("Create", "Foods", new { area = "Admin" })'">
+        <i class="bi bi-plus-lg me-1"></i> Thêm Món Ăn
+    </button>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-3">
+        <form method="get" asp-action="Index" class="d-flex gap-2 align-items-center flex-wrap">
+            <div class="flex-grow-1 position-relative">
+                <i class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-muted" style="pointer-events:none"></i>
+                <input type="text" name="search" value="@ViewBag.Search"
+                       class="form-control ps-5" placeholder="Tìm tên món ăn..." />
+            </div>
+            <select name="categoryId" class="form-select" style="width:220px">
+                <option value="">-- Tất cả danh mục --</option>
+                @foreach (var cat in categories)
+                {
+                    <option value="@cat.CategoryId"
+                            selected="@(ViewBag.CategoryId != null && ViewBag.CategoryId.ToString() == cat.CategoryId.ToString() ? "selected" : null)">
+                        @cat.CategoryName
+                    </option>
+                }
+            </select>
+
+            <button type="submit" class="btn btn-danger px-3">
+                <i class="bi bi-funnel me-1"></i> Lọc
+            </button>
+
+            <button type="button" class="btn btn-outline-secondary px-3"
+                    onclick="window.location.href='@Url.Action("Index", "Foods", new { area = "Admin" })'">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<form id="token-form" style="display:none">@Html.AntiForgeryToken()</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="border-bottom">
+                    <tr class="text-uppercase small text-muted">
+                        <th class="ps-4 py-3">Hình Ảnh</th>
+                        <th class="py-3">Tên Món</th>
+                        <th class="py-3">Danh Mục</th>
+                        <th class="py-3">Giá Hiện Tại</th>
+                        <th class="py-3">Trạng Thái</th>
+                        <th class="py-3 text-end pe-4">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr id="row-@item.FoodId">
+                            <td class="ps-4">
+                                @if (!string.IsNullOrEmpty(item.Image))
+                                {
+                                    <img src="/images/foods/@item.Image"
+                                         class="rounded" width="56" height="56"
+                                         style="object-fit:cover"
+                                         onerror="this.src='/images/no-image.png'" />
+                                }
+                                else
+                                {
+                                    <div class="rounded bg-light d-flex align-items-center justify-content-center"
+                                         style="width:56px;height:56px">
+                                        <i class="bi bi-image text-muted"></i>
+                                    </div>
+                                }
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@item.FoodName</div>
+                                @if (!string.IsNullOrEmpty(item.Description))
+                                {
+                                    <small class="text-muted">
+                                        @(item.Description.Length > 40 ? item.Description.Substring(0, 40) + "…" : item.Description)
+                                    </small>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill"
+                                      style="background:#e8f5e9;color:#2e7d32;font-weight:500">
+                                    @item.Category?.CategoryName
+                                </span>
+                            </td>
+                            <td class="fw-semibold">
+                                @item.Price.ToString("#,##0")đ
+                            </td>
+                            <td>
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input toggle-active"
+                                           type="checkbox" role="switch"
+                                           data-id="@item.FoodId"
+                                           style="cursor:pointer;width:2.5em;height:1.3em"
+                                           @(item.IsActive ? "checked" : "") />
+                                </div>
+                            </td>
+                            <td class="text-end pe-4">
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary me-1"
+                                        data-id="@item.FoodId"
+                                        onclick="window.location.href='@Url.Action("Edit", "Foods", new { area = "Admin" })/@item.FoodId'"
+                                        title="Sửa">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger delete-btn"
+                                        data-id="@item.FoodId"
+                                        title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                Không có món ăn nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var tokenEl = document.querySelector('#token-form input[name="__RequestVerificationToken"]');
+            var token = tokenEl ? tokenEl.value : '';
+
+            // TOGGLE ACTIVE
+            document.querySelectorAll('.toggle-active').forEach(function (cb) {
+                cb.addEventListener('change', function () {
+                    var id = this.getAttribute('data-id');
+                    var self = this;
+                    fetch('/Admin/Foods/ToggleActive/' + id, {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token }
+                    })
+                    .then(function (r) {
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                    })
+                    .catch(function () {
+                        alert('Không thể đổi trạng thái!');
+                        self.checked = !self.checked;
+                    });
+                });
+            });
+
+            // XÓA AJAX
+            document.querySelectorAll('.delete-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var id = this.getAttribute('data-id');
+                    if (!confirm('Bạn có chắc muốn xóa món ăn này?')) return;
+                    var self = this;
+                    self.disabled = true;
+                    fetch('/Admin/Foods/DeleteAjax/' + id, {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token }
+                    })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (res.success) {
+                            var row = document.getElementById('row-' + id);
+                            if (row) row.remove();
+                        } else {
+                            alert(res.message || 'Lỗi khi xóa!');
+                            self.disabled = false;
+                        }
+                    })
+                    .catch(function () {
+                        alert('Lỗi kết nối!');
+                        self.disabled = false;
+                    });
+                });
+            });
+        })();
+    </script>
+} *@
+@* @model IEnumerable<web_fastfood_Snakoo.Models.Food>
+
+@{
+    ViewData["Title"] = "Quản lý Món Ăn";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var categories = ViewBag.Categories as IEnumerable<web_fastfood_Snakoo.Models.Category>
+                     ?? Enumerable.Empty<web_fastfood_Snakoo.Models.Category>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Quản Lý Món Ăn</h5>
+        <small class="text-muted">Tổng cộng @Model.Count() món ăn</small>
+    </div>
+    <button type="button" class="btn btn-danger"
+            onclick="window.location.href='@Url.Action("Create", "Foods", new { area = "Admin" })'">
+        <i class="bi bi-plus-lg me-1"></i> Thêm Món Ăn
+    </button>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- BỘ LỌC -->
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-3">
+        <form method="get" asp-action="Index" class="d-flex gap-2 align-items-center flex-wrap">
+            <div class="flex-grow-1 position-relative">
+                <i class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-muted"
+                   style="pointer-events:none"></i>
+                <input type="text" name="search" value="@ViewBag.Search"
+                       class="form-control ps-5" placeholder="Tìm tên món ăn..." />
+            </div>
+            <select name="categoryId" class="form-select" style="width:200px">
+                <option value="">-- Tất cả danh mục --</option>
+                @foreach (var cat in categories)
+                {
+                    <option value="@cat.CategoryId"
+                            selected="@(ViewBag.CategoryId != null && ViewBag.CategoryId.ToString() == cat.CategoryId.ToString() ? "selected" : null)">
+                        @cat.CategoryName
+                    </option>
+                }
+            </select>
+            <select name="isActive" class="form-select" style="width:160px">
+                <option value="">-- Trạng thái --</option>
+                <option value="true" selected="@(ViewBag.IsActive == "true" ? "selected" : null)">Đang bán</option>
+                <option value="false" selected="@(ViewBag.IsActive == "false" ? "selected" : null)">Ngừng bán</option>
+            </select>
+            <button type="submit" class="btn btn-danger px-3">
+                <i class="bi bi-funnel me-1"></i> Lọc
+            </button>
+            <button type="button" class="btn btn-outline-secondary px-3"
+                    onclick="window.location.href='@Url.Action("Index", "Foods", new { area = "Admin" })'">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<form id="token-form" style="display:none">@Html.AntiForgeryToken()</form>
+
+<!-- BẢNG DANH SÁCH -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="border-bottom">
+                    <tr class="text-uppercase small text-muted">
+                        <th class="ps-4 py-3" style="width:72px">Ảnh</th>
+                        <th class="py-3">Tên Món</th>
+                        <th class="py-3">Danh Mục</th>
+                        <th class="py-3">Giá Gốc</th>
+                        <th class="py-3">Giá Mới</th>
+                        <th class="py-3">Trạng Thái</th>
+                        <th class="py-3 text-end pe-4">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr id="row-@item.FoodId">
+                            <td class="ps-4">
+                                @if (!string.IsNullOrEmpty(item.Image))
+                                {
+                                    <img src="/images/foods/@item.Image"
+                                         class="rounded" width="56" height="56"
+                                         style="object-fit:cover"
+                                         onerror="this.src='/images/no-image.png'" />
+                                }
+                                else
+                                {
+                                    <div class="rounded bg-light d-flex align-items-center justify-content-center"
+                                         style="width:56px;height:56px">
+                                        <i class="bi bi-image text-muted"></i>
+                                    </div>
+                                }
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@item.FoodName</div>
+                                @if (!string.IsNullOrEmpty(item.Description))
+                                {
+                                    <small class="text-muted">
+                                        @(item.Description.Length > 45
+                                                                        ? item.Description.Substring(0, 45) + "…"
+                                                                        : item.Description)
+                            </small>
+                                                        }
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill"
+                                      style="background:#e8f5e9;color:#2e7d32;font-weight:500">
+                                    @item.Category?.CategoryName
+                                </span>
+                            </td>
+                            <td>
+                                @{
+                                    var lastHistory = item.FoodPriceHistories?
+                                    .OrderByDescending(h => h.ChangedAt)
+                                    .FirstOrDefault();
+                                }
+                                @if (lastHistory != null)
+                                {
+                                    <span class="text-decoration-line-through text-muted small">
+                                        @lastHistory.OldPrice.ToString("#,##0")đ
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">—</span>
+                                }
+                            </td>
+                            <td class="fw-semibold text-danger">
+                                @item.Price.ToString("#,##0")đ
+                            </td>
+                            <td>
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input toggle-active"
+                                           type="checkbox" role="switch"
+                                           data-id="@item.FoodId"
+                                           style="cursor:pointer;width:2.5em;height:1.3em"
+                                           @(item.IsActive ? "checked" : "") />
+                                </div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a asp-area="Admin" asp-controller="Foods" asp-action="Details"
+                                   asp-route-id="@item.FoodId"
+                                   class="btn btn-sm btn-outline-secondary me-1" title="Chi tiết">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-area="Admin" asp-controller="Foods" asp-action="Edit"
+                                   asp-route-id="@item.FoodId"
+                                   class="btn btn-sm btn-outline-primary me-1" title="Sửa">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger delete-btn"
+                                        data-id="@item.FoodId"
+                                        data-name="@item.FoodName"
+                                        title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                Không có món ăn nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var tokenEl = document.querySelector('#token-form input[name="__RequestVerificationToken"]');
+            var token = tokenEl ? tokenEl.value : '';
+
+            // TOGGLE ACTIVE
+            document.querySelectorAll('.toggle-active').forEach(function (cb) {
+                cb.addEventListener('change', function () {
+                    var id = this.getAttribute('data-id');
+                    var self = this;
+                    fetch('/Admin/Foods/ToggleActive/' + id, {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token }
+                    })
+                    .then(function (r) {
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                    })
+                    .catch(function () {
+                        alert('Không thể đổi trạng thái!');
+                        self.checked = !self.checked;
+                    });
+                });
+            });
+
+            // XÓA AJAX
+            document.querySelectorAll('.delete-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var id   = this.getAttribute('data-id');
+                    var name = this.getAttribute('data-name');
+                    if (!confirm('Bạn có chắc muốn xóa món "' + name + '"?')) return;
+                    var self = this;
+                    self.disabled = true;
+                    fetch('/Admin/Foods/DeleteAjax/' + id, {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token }
+                    })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (res.success) {
+                            var row = document.getElementById('row-' + id);
+                            if (row) row.remove();
+                        } else {
+                            alert(res.message || 'Lỗi khi xóa!');
+                            self.disabled = false;
+                        }
+                    })
+                    .catch(function () {
+                        alert('Lỗi kết nối!');
+                        self.disabled = false;
+                    });
+                });
+            });
+        })();
+    </script>
+} *@
+@model IEnumerable<web_fastfood_Snakoo.Models.Food>
+
+@{
+    ViewData["Title"] = "Quản lý Món Ăn";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var categories = ViewBag.Categories as IEnumerable<web_fastfood_Snakoo.Models.Category>
+                     ?? Enumerable.Empty<web_fastfood_Snakoo.Models.Category>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Quản Lý Món Ăn</h5>
+        <small class="text-muted">Tổng cộng @Model.Count() món ăn</small>
+    </div>
+    <button type="button" class="btn btn-danger"
+            onclick="window.location.href='@Url.Action("Create", "Foods", new { area = "Admin" })'">
+        <i class="bi bi-plus-lg me-1"></i> Thêm Món Ăn
+    </button>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- BỘ LỌC -->
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-3">
+        <form method="get" asp-action="Index" class="d-flex gap-2 align-items-center flex-wrap">
+            <div class="flex-grow-1 position-relative">
+                <i class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-muted"
+                   style="pointer-events:none"></i>
+                <input type="text" name="search" value="@ViewBag.Search"
+                       class="form-control ps-5" placeholder="Tìm tên món ăn..." />
+            </div>
+            <select name="categoryId" class="form-select" style="width:200px">
+                <option value="">-- Tất cả danh mục --</option>
+                @foreach (var cat in categories)
+                {
+                    <option value="@cat.CategoryId"
+                            selected="@(ViewBag.CategoryId != null && ViewBag.CategoryId.ToString() == cat.CategoryId.ToString() ? "selected" : null)">
+                        @cat.CategoryName
+                    </option>
+                }
+            </select>
+            <select name="isActive" class="form-select" style="width:160px">
+                <option value="">-- Trạng thái --</option>
+                <option value="true" selected="@(ViewBag.IsActive == "true" ? "selected" : null)">Đang bán</option>
+                <option value="false" selected="@(ViewBag.IsActive == "false" ? "selected" : null)">Ngừng bán</option>
+            </select>
+            <button type="submit" class="btn btn-danger px-3">
+                <i class="bi bi-funnel me-1"></i> Lọc
+            </button>
+            <button type="button" class="btn btn-outline-secondary px-3"
+                    onclick="window.location.href='@Url.Action("Index", "Foods", new { area = "Admin" })'">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<form id="token-form" style="display:none">@Html.AntiForgeryToken()</form>
+
+<!-- BẢNG DANH SÁCH -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="border-bottom">
+                    <tr class="text-uppercase small text-muted">
+                        <th class="ps-4 py-3" style="width:72px">Ảnh</th>
+                        <th class="py-3">Tên Món</th>
+                        <th class="py-3">Danh Mục</th>
+                        <th class="py-3">Giá Gốc</th>
+                        <th class="py-3">Giá Mới</th>
+                        <th class="py-3">Trạng Thái</th>
+                        <th class="py-3 text-end pe-4">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr id="row-@item.FoodId">
+                            <td class="ps-4">
+                                @if (!string.IsNullOrEmpty(item.Image))
+                                {
+                                    <img src="/images/foods/@item.Image"
+                                         class="rounded" width="56" height="56"
+                                         style="object-fit:cover"
+                                         onerror="this.src='/images/no-image.png'" />
+                                }
+                                else
+                                {
+                                    <div class="rounded bg-light d-flex align-items-center justify-content-center"
+                                         style="width:56px;height:56px">
+                                        <i class="bi bi-image text-muted"></i>
+                                    </div>
+                                }
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@item.FoodName</div>
+                                @if (!string.IsNullOrEmpty(item.Description))
+                                {
+                                    <small class="text-muted">
+                                        @(item.Description.Length > 45
+                                                                        ? item.Description.Substring(0, 45) + "…"
+                                                                        : item.Description)
+                            </small>
+                                                        }
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill"
+                                      style="background:#e8f5e9;color:#2e7d32;font-weight:500">
+                                    @item.Category?.CategoryName
+                                </span>
+                            </td>
+                            <td>
+                                @{
+                                    var lastHistory = item.FoodPriceHistories?
+                                    .OrderByDescending(h => h.ChangedAt)
+                                    .FirstOrDefault();
+                                }
+                                @if (lastHistory != null)
+                                {
+                                    <span class="text-decoration-line-through text-muted small">
+                                        @lastHistory.OldPrice.ToString("#,##0")đ
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">—</span>
+                                }
+                            </td>
+                            <td class="fw-semibold text-danger">
+                                @item.Price.ToString("#,##0")đ
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input toggle-active"
+                                               type="checkbox" role="switch"
+                                               data-id="@item.FoodId"
+                                               style="cursor:pointer;width:2.5em;height:1.3em"
+                                               @(item.IsActive ? "checked" : "") />
+                                    </div>
+
+                                    <span class="status-text fw-semibold @(item.IsActive ? "text-success" : "text-danger")">
+                                        @(item.IsActive ? "Đang bán" : "Ngừng bán")
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary me-1"
+                                        title="Chi tiết"
+                                        onclick="window.location.href='@Url.Action("Details", "Foods", new { area = "Admin", id = item.FoodId })'">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary me-1"
+                                        title="Sửa"
+                                        onclick="window.location.href='@Url.Action("Edit", "Foods", new { area = "Admin", id = item.FoodId })'">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger delete-btn"
+                                        data-id="@item.FoodId"
+                                        data-name="@item.FoodName"
+                                        title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                Không có món ăn nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+    <div id="liveToast" class="toast align-items-center text-bg-success border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body">
+                Thành công
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        (function () {
+            var tokenEl = document.querySelector('#token-form input[name="__RequestVerificationToken"]');
+            var token = tokenEl ? tokenEl.value : '';
+
+            // TOGGLE ACTIVE
+            // document.querySelectorAll('.toggle-active').forEach(function (cb) {
+            //     cb.addEventListener('change', function () {
+            //         var id = this.getAttribute('data-id');
+            //         var self = this;
+            //         fetch('/Admin/Foods/ToggleActive/' + id, {
+            //             method: 'POST',
+            //             headers: { 'RequestVerificationToken': token }
+            //         })
+            //         .then(function (r) {
+            //             if (!r.ok) throw new Error('HTTP ' + r.status);
+            //         })
+            //         .catch(function () {
+            //             alert('Không thể đổi trạng thái!');
+            //             self.checked = !self.checked;
+            //         });
+            //     });
+            // });
+                    // TOGGLE ACTIVE
+        document.querySelectorAll('.toggle-active').forEach(function (cb) {
+            cb.addEventListener('change', function () {
+
+                var id = this.getAttribute('data-id');
+                var self = this;
+                var statusText = this.closest('td').querySelector('.status-text');
+
+                fetch('/Admin/Foods/ToggleActive/' + id, {
+                    method: 'POST',
+                    headers: { 'RequestVerificationToken': token }
+                })
+                .then(function (r) {
+                    if (!r.ok) throw new Error();
+
+                    if (self.checked) {
+                        statusText.textContent = "Đang bán";
+                        statusText.classList.remove("text-danger");
+                        statusText.classList.add("text-success");
+                        showToast("Đã bật bán món ăn");
+                    } else {
+                        statusText.textContent = "Ngừng bán";
+                        statusText.classList.remove("text-success");
+                        statusText.classList.add("text-danger");
+                        showToast("Đã tắt bán món ăn");
+                    }
+                })
+                .catch(function () {
+                    alert('Không thể đổi trạng thái!');
+                    self.checked = !self.checked;
+                });
+            });
+        });
+
+            // XÓA AJAX
+            document.querySelectorAll('.delete-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var id   = this.getAttribute('data-id');
+                    var name = this.getAttribute('data-name');
+                    if (!confirm('Bạn có chắc muốn xóa món "' + name + '"?')) return;
+                    var self = this;
+                    self.disabled = true;
+                    fetch('/Admin/Foods/DeleteAjax/' + id, {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token }
+                    })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (res.success) {
+                            var row = document.getElementById('row-' + id);
+                            if (row) row.remove();
+                        } else {
+                            alert(res.message || 'Lỗi khi xóa!');
+                            self.disabled = false;
+                        }
+                    })
+                    .catch(function () {
+                        alert('Lỗi kết nối!');
+                        self.disabled = false;
+                    });
+                });
+            });
+        })();
+                function showToast(message) {
+            var toastEl = document.getElementById('liveToast');
+            toastEl.querySelector('.toast-body').textContent = message;
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    </script>
+}

@@ -1,0 +1,1342 @@
+﻿@* <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Admin Panel</title>
+    
+    
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <style>
+        body {
+            background: #f4f6f8;
+            overflow-x: hidden;
+
+        }
+
+            body * {
+                pointer-events: auto;
+            }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            min-height: 100vh;
+            background: #fff;
+            border-right: 1px solid #eee;
+            transition: all 0.3s;
+        }
+
+            .sidebar.collapsed {
+                width: 80px;
+            }
+
+                .sidebar.collapsed .menu-text,
+                .sidebar.collapsed .menu-title,
+                .sidebar.collapsed h4 {
+                    display: none;
+                }
+
+            .sidebar a {
+                color: #333;
+                text-decoration: none;
+                padding: 12px 20px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                border-radius: 6px;
+                margin: 2px 0;
+            }
+
+                .sidebar a:hover {
+                    background: #f0f0ff;
+                    color: #6f42c1;
+                }
+
+                .sidebar a.active {
+                    background: #e6ddff;
+                    color: #6f42c1;
+                    font-weight: 600;
+                }
+
+        .menu-section {
+            margin-top: 18px;
+        }
+
+        .menu-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #8c8c8c;
+            padding: 8px 20px;
+            text-transform: uppercase;
+        }
+
+        /* TOPBAR */
+        .topbar {
+            height: 64px;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+        }
+
+        .search-box {
+            max-width: 420px;
+        }
+
+        .admin-footer {
+            height: 44px;
+            background: #fff;
+            border-top: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            margin-top: 30px;
+        }
+
+        .table-responsive,
+        .table,
+        .card,
+        .card-body {
+            position: relative;
+            z-index: 1;
+        }
+
+        .topbar {
+            position: relative;
+            z-index: 10;
+        }
+
+        .sidebar {
+            position: relative;
+            z-index: 10;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="d-flex">
+
+        <!-- SIDEBAR -->
+        <div id="sidebar" class="sidebar p-3">
+
+            <h4 class="text-primary fw-bold mb-3">🍓 ADMIN</h4>
+
+            <!-- DASHBOARD -->
+            <div class="menu-section">
+                <div class="menu-title">Dashboard</div>
+
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="active">
+                    <i class="bi bi-speedometer2"></i>
+                    <span class="menu-text">Dashboard</span>
+                </a>
+            </div>
+
+            <!-- PAGES
+            <div class="menu-section">
+                <div class="menu-title">Pages</div>
+
+                <a href="#">
+                    <i class="bi bi-key"></i>
+                    <span class="menu-text">Authentication</span>
+                    <i class="bi bi-chevron-right ms-auto"></i>
+                </a>
+            </div> -->
+
+            <!-- ELEMENTS 
+            <div class="menu-section">
+                <div class="menu-title">Elements</div>
+
+                <a href="#">
+                    <i class="bi bi-fonts"></i>
+                    <span class="menu-text">Typography</span>
+                </a>
+
+                <a href="#" class="active">
+                    <i class="bi bi-palette"></i>
+                    <span class="menu-text">Colors</span>
+                </a>
+
+                <a href="#">
+                    <i class="bi bi-table"></i>
+                    <span class="menu-text">Table</span>
+                </a>
+            </div>-->
+
+            <!-- OTHER 
+            <div class="menu-section">
+                <div class="menu-title">Other</div>
+
+                <a href="#">
+                    <i class="bi bi-file-earmark"></i>
+                    <span class="menu-text">Sample Page</span>
+                </a>
+
+                <a href="#">
+                    <i class="bi bi-journal-text"></i>
+                    <span class="menu-text">Document</span>
+                </a>
+            </div> -->
+
+            <!-- QUẢN LÝ (ASM CỦA BẠN) -->
+            <div class="menu-section">
+                <div class="menu-title">Quản lý</div>
+
+                <a asp-area="Admin" asp-controller="Users" asp-action="Index">
+                    <i class="bi bi-people"></i>
+                    <span class="menu-text">Tài khoản</span>
+                </a>
+
+                <a asp-area="Admin" asp-controller="Foods" asp-action="Index">
+                    <i class="bi bi-basket"></i>
+                    <span class="menu-text">Món ăn</span>
+                </a>
+
+                <a asp-area="Admin" asp-controller="Comboes" asp-action="Index">
+                    <i class="bi bi-box-seam"></i>
+                    <span class="menu-text">Combo</span>
+                </a>
+
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index">
+                    <i class="bi bi-receipt"></i>
+                    <span class="menu-text">Đơn hàng</span>
+                </a>
+            </div>
+
+        </div>
+
+        <!-- MAIN -->
+        <div class="flex-grow-1">
+
+            <!-- TOPBAR -->
+            <div class="topbar d-flex align-items-center justify-content-between px-3">
+
+                <!-- LEFT -->
+                <div class="d-flex align-items-center gap-3">
+                    <button id="toggleSidebar" class="btn btn-light">
+                        <i class="bi bi-list"></i>
+                    </button>
+
+                    <div class="input-group search-box">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0"
+                               placeholder="Search here..." />
+                    </div>
+                </div>
+
+                <!-- RIGHT -->
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-github fs-5"></i>
+                    <i class="bi bi-bell fs-5"></i>
+                    <div class="dropdown">
+                        <a href="#" class="d-flex align-items-center text-decoration-none"
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="https://i.pravatar.cc/40"
+                                 class="rounded-circle"
+                                 width="36" height="36" />
+                        </a>
+
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-3"
+                            style="width:260px;">
+
+                            <li class="mb-2">
+                                <strong>Good Morning, John Doe</strong><br />
+                                <small class="text-muted">Project Admin</small>
+                            </li>
+
+                            <li>
+                                <input type="text" class="form-control mb-2"
+                                       placeholder="Search profile options" />
+                            </li>
+                            <li><hr class="dropdown-divider" /></li>
+
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    <i class="bi bi-gear me-2"></i> Account Profile
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    <i class="bi bi-person me-2"></i> Social Profile
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="#">
+                                    <i class="bi bi-box-arrow-right me-2"></i> Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- CONTENT -->
+            <div class="p-4">
+                @RenderBody()
+            </div>
+            <!-- FOOTER -->
+            <footer class="admin-footer">
+                <div class="container-fluid d-flex justify-content-between align-items-center">
+                    <div class="text-muted small">
+                        Copyright © <strong>CodedThemes</strong>
+                    </div>
+
+                    <div class="small">
+                        <a href="#" class="text-decoration-none text-muted me-3">Github</a>
+                        <a href="#" class="text-decoration-none text-muted">Figma UI Kit</a>
+                    </div>
+                </div>
+            </footer>
+
+
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const toggleBtn = document.getElementById("toggleSidebar");
+        const sidebar = document.getElementById("sidebar");
+
+        toggleBtn.addEventListener("click", () => {
+            sidebar.classList.toggle("collapsed");
+        });
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
+ *@
+@* <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>🍓 Snakoo Admin</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --sidebar-w: 240px;
+            --topbar-h: 60px;
+            --accent: #e53935;
+            --accent-light: #fff5f5;
+            --sidebar-bg: #1a1a2e;
+            --sidebar-text: #b0b8d4;
+            --body-bg: #f0f2f8;
+            --text-main: #1e2340;
+            --text-muted: #8890aa;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Nunito', sans-serif;
+            background: var(--body-bg);
+            color: var(--text-main);
+        }
+
+        /* CSS Grid - sidebar và topbar/main hoàn toàn tách biệt */
+        .shell {
+            display: grid;
+            height: 100vh;
+            grid-template-columns: var(--sidebar-w) 1fr;
+            grid-template-rows: var(--topbar-h) 1fr;
+            grid-template-areas:
+                "sidebar topbar"
+                "sidebar main";
+            transition: grid-template-columns .28s ease;
+        }
+
+            .shell.nav-closed {
+                grid-template-columns: 68px 1fr;
+            }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            grid-area: sidebar;
+            background: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-brand {
+            height: var(--topbar-h);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            flex-shrink: 0;
+        }
+
+        .brand-icon {
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            font-size: 18px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: .5px;
+            white-space: nowrap;
+            transition: opacity .2s;
+        }
+
+        .nav-closed .brand-name {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 12px 10px;
+        }
+
+        .nav-section-title {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: rgba(176,184,212,0.5);
+            padding: 14px 12px 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            transition: opacity .2s;
+        }
+
+        .nav-closed .nav-section-title {
+            opacity: 0;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+            transition: background .18s, color .18s;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+            .nav-link i {
+                font-size: 18px;
+                flex-shrink: 0;
+            }
+
+            .nav-link span {
+                transition: opacity .2s;
+            }
+
+        .nav-closed .nav-link span {
+            opacity: 0;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.07);
+            color: #fff;
+        }
+
+        .nav-link.active {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            grid-area: topbar;
+            background: #fff;
+            border-bottom: 1px solid #e8ebf4;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            gap: 16px;
+            /* topbar nằm trong ô grid riêng — không thể đè xuống main */
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-toggle {
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 10px;
+            background: var(--body-bg);
+            color: var(--text-main);
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background .15s;
+            flex-shrink: 0;
+        }
+
+            .btn-toggle:hover {
+                background: #e2e5ef;
+            }
+
+        .topbar-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--body-bg);
+            border-radius: 10px;
+            padding: 6px 14px;
+            width: 260px;
+        }
+
+            .topbar-search i {
+                color: var(--text-muted);
+                font-size: 15px;
+            }
+
+            .topbar-search input {
+                border: none;
+                background: transparent;
+                font-family: 'Nunito', sans-serif;
+                font-size: 14px;
+                color: var(--text-main);
+                outline: none;
+                width: 100%;
+            }
+
+                .topbar-search input::placeholder {
+                    color: var(--text-muted);
+                }
+
+        .topbar-icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--body-bg);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 17px;
+            cursor: pointer;
+            transition: background .15s, color .15s;
+            text-decoration: none;
+        }
+
+            .topbar-icon-btn:hover {
+                background: #e2e5ef;
+                color: var(--text-main);
+            }
+
+        /* ── USER INFO (chỉ text + dropdown, không có avatar/hình) ── */
+        .user-menu {
+            position: relative;
+        }
+
+        .user-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 10px;
+            border: 1.5px solid #e8ebf4;
+            background: #fff;
+            cursor: pointer;
+            transition: background .15s, border-color .15s;
+        }
+
+            .user-btn:hover {
+                background: var(--body-bg);
+                border-color: #d0d4e8;
+            }
+
+        .user-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .user-text .user-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .user-text .user-role {
+            font-size: 10px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .user-btn i.bi-chevron-down {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Dropdown menu của user */
+        .user-dropdown {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            width: 180px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.10);
+            padding: 6px;
+            display: none;
+            z-index: 999;
+            border: 1px solid #e8ebf4;
+        }
+
+            .user-dropdown.open {
+                display: block;
+            }
+
+            .user-dropdown a {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                padding: 8px 11px;
+                border-radius: 8px;
+                color: var(--text-main);
+                text-decoration: none;
+                font-size: 13px;
+                font-weight: 600;
+                transition: background .15s;
+            }
+
+                .user-dropdown a:hover {
+                    background: var(--body-bg);
+                }
+
+                .user-dropdown a.logout {
+                    color: var(--accent);
+                }
+
+                    .user-dropdown a.logout:hover {
+                        background: var(--accent-light);
+                    }
+
+            .user-dropdown hr {
+                margin: 5px 0;
+                border-color: #f0f2f8;
+            }
+
+        /* ── MAIN ── */
+        .main-area {
+            grid-area: main;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 24px;
+        }
+
+            .main-area::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .main-area::-webkit-scrollbar-thumb {
+                background: #d0d4e8;
+                border-radius: 6px;
+            }
+
+        .logo-img {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="shell" id="shell">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <!-- <div class="sidebar-brand">
+                <span class="brand-icon">🍓</span>
+                <span class="brand-name">Snakoo</span>
+            </div> -->
+            <div class="sidebar-brand">
+                <span class="brand-icon">
+                    <img src="~/images/snakoo (1).png" alt="Snakoo Logo" class="logo-img" />
+                </span>
+                <span class="brand-name">Snakoo</span>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Tổng quan</div>
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="nav-link">
+                    <i class="bi bi-grid-1x2"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <div class="nav-section-title">Quản lý</div>
+                <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="nav-link">
+                    <i class="bi bi-people"></i>
+                    <span>Tài khoản</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Foods" asp-action="Index" class="nav-link">
+                    <i class="bi bi-basket2"></i>
+                    <span>Món ăn</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Comboes" asp-action="Index" class="nav-link">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Combo</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="nav-link">
+                    <i class="bi bi-receipt-cutoff"></i>
+                    <span>Đơn hàng</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="btn-toggle" id="btnToggle" title="Thu gọn menu">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="topbar-search">
+                    <i class="bi bi-search"></i>
+                    <input type="text" placeholder="Tìm kiếm..." />
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <button class="topbar-icon-btn" title="Thông báo">
+                    <i class="bi bi-bell"></i>
+                </button>
+
+                <!-- User: chỉ icon chữ cái + tên, KHÔNG có ảnh -->
+                <div class="user-menu">
+                    <button class="user-btn" id="userBtn">
+                        <div class="user-icon">J</div>
+                        <div class="user-text">
+                            <div class="user-name">John Doe</div>
+                            <div class="user-role">Administrator</div>
+                        </div>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <a href="#"><i class="bi bi-person"></i> Hồ sơ</a>
+                        <a href="#"><i class="bi bi-gear"></i> Cài đặt</a>
+                        <hr />
+                        <a href="#" class="logout"><i class="bi bi-box-arrow-right"></i> Đăng xuất</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-area">
+            @RenderBody()
+        </main>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Toggle sidebar
+        document.getElementById('btnToggle').addEventListener('click', function () {
+            document.getElementById('shell').classList.toggle('nav-closed');
+        });
+
+        // User dropdown (custom JS, không Bootstrap)
+        const userBtn = document.getElementById('userBtn');
+        const userDropdown = document.getElementById('userDropdown');
+        userBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            userDropdown.classList.toggle('open');
+        });
+        document.addEventListener('click', function () {
+            userDropdown.classList.remove('open');
+        });
+
+        // Active nav link theo URL
+        const path = window.location.pathname.toLowerCase();
+        document.querySelectorAll('.nav-link').forEach(function (link) {
+            const href = (link.getAttribute('href') || '').toLowerCase();
+            if (href && href !== '/' && path.includes(href.split('/').pop())) {
+                link.classList.add('active');
+            }
+        });
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html> *@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>🍓 Snakoo Admin</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --sidebar-w: 240px;
+            --topbar-h: 60px;
+            --accent: #e53935;
+            --accent-light: #fff5f5;
+            --sidebar-bg: #1a1a2e;
+            --sidebar-text: #b0b8d4;
+            --body-bg: #f0f2f8;
+            --text-main: #1e2340;
+            --text-muted: #8890aa;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Nunito', sans-serif;
+            background: var(--body-bg);
+            color: var(--text-main);
+        }
+
+        .shell {
+            display: grid;
+            height: 100vh;
+            grid-template-columns: var(--sidebar-w) 1fr;
+            grid-template-rows: var(--topbar-h) 1fr;
+            grid-template-areas: "sidebar topbar" "sidebar main";
+            transition: grid-template-columns .28s ease;
+        }
+
+            .shell.nav-closed {
+                grid-template-columns: 68px 1fr;
+            }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            grid-area: sidebar;
+            background: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-brand {
+            height: var(--topbar-h);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            flex-shrink: 0;
+        }
+
+        .brand-icon {
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            font-size: 18px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: .5px;
+            white-space: nowrap;
+            transition: opacity .2s;
+        }
+
+        .nav-closed .brand-name {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 12px 10px;
+        }
+
+        .nav-section-title {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: rgba(176,184,212,0.5);
+            padding: 14px 12px 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            transition: opacity .2s;
+        }
+
+        .nav-closed .nav-section-title {
+            opacity: 0;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+            transition: background .18s, color .18s;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+            .nav-link i {
+                font-size: 18px;
+                flex-shrink: 0;
+            }
+
+            .nav-link span {
+                transition: opacity .2s;
+            }
+
+        .nav-closed .nav-link span {
+            opacity: 0;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.07);
+            color: #fff;
+        }
+
+        .nav-link.active {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            grid-area: topbar;
+            background: #fff;
+            border-bottom: 1px solid #e8ebf4;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            gap: 16px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-toggle {
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 10px;
+            background: var(--body-bg);
+            color: var(--text-main);
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background .15s;
+            flex-shrink: 0;
+        }
+
+            .btn-toggle:hover {
+                background: #e2e5ef;
+            }
+
+        .topbar-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--body-bg);
+            border-radius: 10px;
+            padding: 6px 14px;
+            width: 260px;
+        }
+
+            .topbar-search i {
+                color: var(--text-muted);
+                font-size: 15px;
+            }
+
+            .topbar-search input {
+                border: none;
+                background: transparent;
+                font-family: 'Nunito', sans-serif;
+                font-size: 14px;
+                color: var(--text-main);
+                outline: none;
+                width: 100%;
+            }
+
+                .topbar-search input::placeholder {
+                    color: var(--text-muted);
+                }
+
+        .topbar-icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--body-bg);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 17px;
+            cursor: pointer;
+            transition: background .15s, color .15s;
+            text-decoration: none;
+        }
+
+            .topbar-icon-btn:hover {
+                background: #e2e5ef;
+                color: var(--text-main);
+            }
+
+        /* ── USER MENU ── */
+        .user-menu {
+            position: relative;
+        }
+
+        .user-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 10px;
+            border: 1.5px solid #e8ebf4;
+            background: #fff;
+            cursor: pointer;
+            transition: background .15s, border-color .15s;
+        }
+
+            .user-btn:hover {
+                background: var(--body-bg);
+                border-color: #d0d4e8;
+            }
+
+        /* Avatar ảnh hoặc chữ cái */
+        .user-avatar-img {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .user-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .user-text .user-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .user-text .user-role {
+            font-size: 10px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .user-btn i.bi-chevron-down {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            width: 200px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.10);
+            padding: 6px;
+            display: none;
+            z-index: 999;
+            border: 1px solid #e8ebf4;
+        }
+
+            .user-dropdown.open {
+                display: block;
+            }
+
+            .user-dropdown a {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                padding: 8px 11px;
+                border-radius: 8px;
+                color: var(--text-main);
+                text-decoration: none;
+                font-size: 13px;
+                font-weight: 600;
+                transition: background .15s;
+            }
+
+                .user-dropdown a:hover {
+                    background: var(--body-bg);
+                }
+
+                .user-dropdown a.logout {
+                    color: var(--accent);
+                }
+
+                    .user-dropdown a.logout:hover {
+                        background: var(--accent-light);
+                    }
+
+            .user-dropdown hr {
+                margin: 5px 0;
+                border-color: #f0f2f8;
+            }
+
+        /* ── MAIN ── */
+        .main-area {
+            grid-area: main;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 24px;
+        }
+
+            .main-area::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .main-area::-webkit-scrollbar-thumb {
+                background: #d0d4e8;
+                border-radius: 6px;
+            }
+
+        .logo-img {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+
+<body>
+    @{
+        // Lấy thông tin admin đang đăng nhập từ Session
+        var sessionName = Context.Session.GetString("FullName") ?? "Admin";
+        var sessionAvatar = Context.Session.GetString("Avatar");
+        var sessionUserId = Context.Session.GetInt32("UserId") ?? 0;
+        var sessionRoleId = Context.Session.GetInt32("RoleId") ?? 2;
+        var roleLabel = sessionRoleId == 1 ? "Administrator" : "Customer";
+
+        // Tạo chữ cái đầu để hiển thị khi không có avatar
+        var initials = string.IsNullOrEmpty(sessionName) ? "?" :
+        sessionName.Trim().Split(' ').Last().Substring(0, 1).ToUpper();
+
+        var colors = new[] { "#e57373", "#64b5f6", "#81c784", "#ffb74d", "#ba68c8", "#4dd0e1" };
+        var iconBg = colors[Math.Abs(sessionName.GetHashCode()) % colors.Length];
+    }
+
+    <div class="shell" id="shell">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-icon">
+                    <img src="~/images/snakoo (1).png" alt="Snakoo Logo" class="logo-img" />
+                </span>
+                <span class="brand-name">Snakoo</span>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Tổng quan</div>
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="nav-link">
+                    <i class="bi bi-grid-1x2"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <div class="nav-section-title">Quản lý</div>
+                <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="nav-link">
+                    <i class="bi bi-people"></i>
+                    <span>Tài khoản</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Foods" asp-action="Index" class="nav-link">
+                    <i class="bi bi-basket2"></i>
+                    <span>Món ăn</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Comboes" asp-action="Index" class="nav-link">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Combo</span>
+                </a>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="nav-link">
+                    <i class="bi bi-receipt-cutoff"></i>
+                    <span>Đơn hàng</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="btn-toggle" id="btnToggle" title="Thu gọn menu">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="topbar-search">
+                    <i class="bi bi-search"></i>
+                    <input type="text" placeholder="Tìm kiếm..." />
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <button class="topbar-icon-btn" title="Thông báo">
+                    <i class="bi bi-bell"></i>
+                </button>
+
+                <!-- User menu với avatar & tên thật từ Session -->
+                <div class="user-menu">
+                    <button class="user-btn" id="userBtn">
+                        @* Hiện ảnh avatar nếu có, không thì hiện chữ cái *@
+                        @if (!string.IsNullOrEmpty(sessionAvatar))
+                        {
+                            <img src="/images/avatars/@sessionAvatar"
+                                 class="user-avatar-img"
+                                 onerror="this.style.display='none'; document.getElementById('fallbackIcon').style.display='flex';"
+                                 alt="avatar" />
+                            <div id="fallbackIcon" class="user-icon" style="display:none; background:@iconBg">@initials</div>
+                        }
+                        else
+                        {
+                            <div class="user-icon" style="background:@iconBg">@initials</div>
+                        }
+
+                        <div class="user-text">
+                            <div class="user-name">@sessionName</div>
+                            <div class="user-role">@roleLabel</div>
+                        </div>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+
+                    <div class="user-dropdown" id="userDropdown">
+                        @* Hồ sơ → Detail của user đang đăng nhập *@
+                        <a href="/admin/users/details/@sessionUserId">
+                            <i class="bi bi-person"></i> Hồ sơ
+                        </a>
+                        <a href="#"><i class="bi bi-gear"></i> Cài đặt</a>
+                        <hr />
+                        @* Đăng xuất → AccountController.Logout *@
+                        <a href="/Account/Logout" class="logout">
+                            <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-area">
+            @RenderBody()
+        </main>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Toggle sidebar
+        document.getElementById('btnToggle').addEventListener('click', function () {
+            document.getElementById('shell').classList.toggle('nav-closed');
+        });
+
+        // User dropdown
+        const userBtn = document.getElementById('userBtn');
+        const userDropdown = document.getElementById('userDropdown');
+        userBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            userDropdown.classList.toggle('open');
+        });
+        document.addEventListener('click', function () {
+            userDropdown.classList.remove('open');
+        });
+
+        // Active nav link theo URL
+        const path = window.location.pathname.toLowerCase();
+        document.querySelectorAll('.nav-link').forEach(function (link) {
+            const href = (link.getAttribute('href') || '').toLowerCase();
+            if (href && href !== '/' && path.includes(href.split('/').pop())) {
+                link.classList.add('active');
+            }
+        });
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

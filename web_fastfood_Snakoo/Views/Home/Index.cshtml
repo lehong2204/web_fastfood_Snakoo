@@ -1,0 +1,1189 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<style>
+    /* ===== BANNER ===== */
+    .banner-img {
+        height: 460px;
+        object-fit: cover;
+    }
+
+    .carousel-control-prev-icon,
+    .carousel-control-next-icon {
+        filter: drop-shadow(0 0 4px rgba(0,0,0,.6));
+    }
+    /* ===== CATEGORY ICON ===== */
+    .category-wrapper {
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    .category-box {
+        text-align: center;
+        padding: 20px 10px 16px;
+        transition: all .25s ease;
+        cursor: pointer;
+    }
+
+        .category-box img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            margin-bottom: 8px;
+        }
+
+        .category-box span {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .category-box:hover {
+            transform: translateY(-4px);
+        }
+
+            .category-box:hover span {
+                color: #dc3545;
+            }
+
+    /* ===== VOUCHER SLIDER ===== */
+    .voucher-section {
+        background: #f8f8f8;
+        padding: 30px 0;
+        position: relative;
+    }
+
+    .voucher-title {
+        display: inline-block;
+        background: linear-gradient(135deg, #dc3545, #ff2e00);
+        color: #fff;
+        padding: 8px 26px; /* to vừa, nhìn đã */
+        border-radius: 999px; /* pill tròn */
+        font-size: 20px; /* chữ to */
+        font-weight: 700; /* đậm nhưng không thô */
+        letter-spacing: .5px;
+        margin-bottom: 22px;
+        /* bóng nhẹ – sang */
+        box-shadow: 0 6px 14px rgba(255, 77, 45, 0.45);
+    }
+
+
+    /* ===== VOUCHER CARD ===== */
+    .voucher-card {
+        background: #fff;
+        border-radius: 10px;
+        padding: 18px 18px;
+        height: 140px; /* TO HƠN */
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        box-shadow: 0 1px 6px rgba(0,0,0,.08);
+        position: relative;
+        overflow: hidden;
+    }
+
+        /* thanh xám trên đầu */
+        .voucher-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 6px;
+            width: 100%;
+            background: #e0e0e0;
+        }
+
+    /* ảnh voucher */
+    .voucher-img {
+        width: 70px;
+        height: 70px;
+        object-fit: contain;
+    }
+
+    /* đường kẻ đứt */
+    .voucher-divider {
+        width: 1px;
+        height: 70%;
+        border-left: 1px dashed #ccc;
+    }
+
+    /* nội dung */
+    .voucher-info h6 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .voucher-info p {
+        font-size: 14px;
+        margin-bottom: 4px;
+    }
+
+    .voucher-info span {
+        font-size: 13px;
+        color: #888;
+    }
+
+    /* ===== NÚT SLIDE ĐƠN GIẢN ===== */
+    .voucher-carousel .carousel-control-prev,
+    .voucher-carousel .carousel-control-next {
+        width: 44px;
+        height: 44px;
+        top: 50%;
+        transform: translateY(-50%);
+        opacity: 1;
+    }
+
+    .voucher-carousel .carousel-control-prev {
+        left: -28px;
+    }
+
+    .voucher-carousel .carousel-control-next {
+        right: -28px;
+    }
+
+    /* vòng tròn mờ + mũi tên đen */
+    .voucher-carousel .carousel-control-prev-icon,
+    .voucher-carousel .carousel-control-next-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background-color: rgba(0,0,0,0.06); /* vòng mờ */
+        background-size: 14px;
+        filter: invert(0); /* mũi tên đen */
+    }
+
+    /* hover nhẹ cho dễ thấy */
+    .voucher-carousel .carousel-control-prev:hover .carousel-control-prev-icon,
+    .voucher-carousel .carousel-control-next:hover .carousel-control-next-icon {
+        background-color: rgba(0,0,0,0.12);
+    }
+
+    .voucher-fade-left {
+        left: 0;
+        background: linear-gradient(to right, #f8f8f8, transparent);
+    }
+
+    .voucher-fade-right {
+        right: 0;
+        background: linear-gradient(to left, #f8f8f8, transparent);
+    }
+
+    /* ===== MUA GÌ HÔM NAY ===== */
+    .buytoday-title {
+        display: inline-block;
+        background: linear-gradient(135deg, #e60000, #ff3b3b);
+        color: #fff;
+        padding: 10px 28px;
+        border-radius: 999px;
+        font-size: 22px;
+        font-weight: 700;
+        box-shadow: 0 8px 18px rgba(230,0,0,.45);
+    }
+
+    /* category pill */
+    .buytoday-cat {
+        padding: 8px 18px;
+        border-radius: 6px;
+        background: #f3f3f3;
+        font-weight: 500;
+        color: #000;
+        text-decoration: none;
+    }
+
+        .buytoday-cat.active {
+            background: #212529;
+            color: #fff;
+        }
+
+    /* ===== PRODUCT CARD ===== */
+    .buy-card {
+        border-radius: 10px;
+        border: 1px solid #eee;
+        padding: 12px;
+        background: #fff;
+        transition: .25s;
+    }
+
+        /* BẮT BUỘC: để icon absolute bám đúng */
+        .buy-card .position-relative {
+            position: relative;
+        }
+
+        .buy-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 22px rgba(0,0,0,.08);
+        }
+
+        .buy-card img {
+            width: 100%;
+            height: 210px;
+            object-fit: contain;
+            display: block;
+        }
+
+    /* ===== CART ICON (BOTTOM RIGHT - GIỐNG MẪU) ===== */
+    .buy-card {
+        position: relative; /* QUAN TRỌNG */
+    }
+
+    .buy-cart {
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
+        width: 40px;
+        height: 40px;
+        background: #fff;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 14px rgba(0,0,0,.18);
+        cursor: pointer;
+        z-index: 10;
+        transition: .25s;
+    }
+
+        .buy-cart i {
+            font-size: 18px;
+            color: #e60000;
+        }
+
+        /* hover giống sàn TMĐT
+        .buy-cart:hover {
+            background: #e60000;
+            transform: scale(1.08);
+        } */
+
+            .buy-cart:hover i {
+                color: #fff;
+            }
+
+
+    /* ===== PRICE ===== */
+    .old-price {
+        font-size: 13px;
+        color: #999;
+        text-decoration: line-through;
+        margin-bottom: 2px;
+    }
+
+    .new-price {
+        font-size: 16px;
+        font-weight: 700;
+        color: #e60000;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .discount {
+        background: #e60000;
+        color: #fff;
+        font-size: 12px;
+        padding: 2px 6px;
+        border-radius: 4px;
+    }
+
+    /* ===== RATING ===== */
+    .product-rating {
+        font-size: 13px;
+        color: #555;
+        margin-top: 4px;
+    }
+
+        .product-rating span {
+            margin-left: 6px;
+            color: #777;
+        }
+
+    /* ===== FIX NÚT SLIDE CHO ĂN GÌ HÔM NAY ===== */
+
+    /* cho phép nút lòi ra ngoài */
+    #foodSlider {
+        overflow: visible;
+    }
+
+        /* nút trái + phải */
+        #foodSlider .carousel-control-prev,
+        #foodSlider .carousel-control-next {
+            width: 44px;
+            height: 44px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 1;
+            z-index: 20;
+        }
+
+        /* đẩy ra ngoài khung */
+        #foodSlider .carousel-control-prev {
+            left: -26px;
+        }
+
+        #foodSlider .carousel-control-next {
+            right: -26px;
+        }
+
+        /* icon tròn */
+        #foodSlider .carousel-control-prev-icon,
+        #foodSlider .carousel-control-next-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: rgba(0,0,0,0.08);
+            background-size: 14px;
+            filter: invert(0);
+        }
+
+        /* hover nhẹ */
+        #foodSlider .carousel-control-prev:hover .carousel-control-prev-icon,
+        #foodSlider .carousel-control-next:hover .carousel-control-next-icon {
+            background-color: rgba(0,0,0,0.15);
+        }
+
+
+    .combo-section {
+        background: url('/images/bg/combo-bg.png') center / cover no-repeat;
+        padding: 80px 0;
+        margin-top: 60px;
+    }
+
+    .combo-wrapper {
+        background: #fff;
+        border-radius: 18px;
+        padding: 30px 24px;
+        box-shadow: 0 12px 30px rgba(0,0,0,.12);
+    }
+
+
+    /* dùng lại card food */
+    .combo-section .buy-card img {
+        height: 180px;
+    }
+
+    /* title */
+    .combo-title {
+        display: inline-block;
+        background: linear-gradient(135deg, #ff9800, #ff5722);
+        color: #fff;
+        padding: 10px 28px;
+        border-radius: 999px;
+        font-size: 22px;
+        font-weight: 700;
+        box-shadow: 0 8px 18px rgba(255,152,0,.45);
+    }
+    /* ===== FIX NÚT SLIDE CHO COMBO ===== */
+
+    /* cho phép nút lòi ra ngoài box trắng */
+    #comboSlider {
+        overflow: visible;
+    }
+
+        /* nút trái + phải */
+        #comboSlider .carousel-control-prev,
+        #comboSlider .carousel-control-next {
+            width: 44px;
+            height: 44px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 1;
+            z-index: 20;
+        }
+
+        /* đẩy nút ra ngoài khối trắng */
+        #comboSlider .carousel-control-prev {
+            left: -26px;
+        }
+
+        #comboSlider .carousel-control-next {
+            right: -26px;
+        }
+
+        /* icon tròn mờ */
+        #comboSlider .carousel-control-prev-icon,
+        #comboSlider .carousel-control-next-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: rgba(0,0,0,0.08);
+            background-size: 14px;
+            filter: invert(0);
+        }
+
+        /* hover nhẹ */
+        #comboSlider .carousel-control-prev:hover .carousel-control-prev-icon,
+        #comboSlider .carousel-control-next:hover .carousel-control-next-icon {
+            background-color: rgba(0,0,0,0.15);
+        }
+
+    /* ===== SECTION CÓ BANNER TRÀN VIỀN ===== */
+    .full-bg-section {
+        width: 100vw;
+        margin-left: calc(-50vw + 50%);
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        padding: 80px 0;
+        position: relative;
+    }
+
+    /* khối trắng */
+    .full-bg-box {
+        background: #fff;
+        border-radius: 18px;
+        padding: 40px 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,.12);
+    }
+
+    /* title nổi */
+    .section-title-pill {
+        position: absolute;
+        top: -22px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(135deg, #e60000, #ff3b3b);
+        color: #fff;
+        padding: 8px 28px;
+        border-radius: 999px;
+        font-size: 20px;
+        font-weight: 700;
+        box-shadow: 0 6px 16px rgba(230,0,0,.45);
+        z-index: 10;
+    }
+
+    .hot-title {
+        background: linear-gradient(135deg, #ff9800, #ff5722);
+    }
+
+    .banner-box {
+        display: block;
+        width: 100%;
+        height: 240px; /* 👈 CHIỀU CAO GIỚI HẠN */
+        overflow: hidden;
+        border-radius: 12px;
+    }
+
+        .banner-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* 👈 cắt ảnh cho đẹp */
+            object-position: center; /* 👈 luôn lấy trung tâm */
+            transition: transform 0.3s ease;
+        }
+
+        /* hover nhẹ cho xịn */
+        .banner-box:hover img {
+            transform: scale(1.05);
+        }
+
+
+</style>
+
+<!-- BANNER SLIDER -->
+<div class="container-fluid px-0">
+    <div id="homeBanner" class="carousel slide" data-bs-ride="carousel">
+
+        <!-- INDICATORS -->
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#homeBanner" data-bs-slide-to="0"
+                    class="active"></button>
+            <button type="button" data-bs-target="#homeBanner" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#homeBanner" data-bs-slide-to="2"></button>
+            <button type="button" data-bs-target="#homeBanner" data-bs-slide-to="3"></button>
+        </div>
+
+        <!-- SLIDES -->
+        <div class="carousel-inner">
+
+            <div class="carousel-item active">
+                <img src="~/images/banner/banner2.jpg"
+                     class="d-block w-100 banner-img"
+                     alt="Banner 1">
+            </div>
+
+            <div class="carousel-item">
+                <img src="~/images/banner/banner3.jpg"
+                     class="d-block w-100 banner-img"
+                     alt="Banner 2">
+            </div>
+
+            <div class="carousel-item">
+                <img src="~/images/banner/banner4.jpg"
+                     class="d-block w-100 banner-img"
+                     alt="Banner 3">
+            </div>
+
+            <div class="carousel-item">
+                <img src="~/images/banner/banner1.jpg"
+                     class="d-block w-100 banner-img"
+                     alt="Banner 4">
+            </div>
+
+        </div>
+
+        <!-- CONTROLS -->
+        <button class="carousel-control-prev"
+                type="button"
+                data-bs-target="#homeBanner"
+                data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+
+        <button class="carousel-control-next"
+                type="button"
+                data-bs-target="#homeBanner"
+                data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+
+    </div>
+</div>
+<!-- CATEGORY ICONS -->
+<div class="container category-wrapper my-3">
+    <div class="row text-center">
+
+        <div class="col-6 col-md-3">
+            <a href="#" class="text-decoration-none">
+                <div class="category-box">
+                    <img src="~/images/icons/food.png">
+                    <span>Đồ ăn</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <a href="#" class="text-decoration-none">
+                <div class="category-box">
+                    <img src="~/images/icons/drink.png">
+                    <span>Nước uống</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <a href="#" class="text-decoration-none">
+                <div class="category-box">
+                    <img src="~/images/icons/combo.png">
+                    <span>Combo</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <a href="#" class="text-decoration-none">
+                <div class="category-box">
+                    <img src="~/images/icons/horeca.png">
+                    <span>HoReCa</span>
+                </div>
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<!-- VOUCHER SLIDER -->
+<div class="voucher-section">
+    <div class="container position-relative">
+
+        <div class="text-center">
+            <span class="voucher-title">Mã Giảm Giá</span>
+        </div>
+
+        <!-- hiệu ứng mờ -->
+        <div class="voucher-fade-left"></div>
+        <div class="voucher-fade-right"></div>
+
+        <div id="voucherSlider" class="carousel slide voucher-carousel" data-bs-ride="carousel">
+            <div class="carousel-inner">
+
+                <!-- SLIDE 1 -->
+                <div class="carousel-item active">
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <div class="voucher-card">
+                                <img src="~/images/voucher/20k.png" class="voucher-img">
+
+                                <div class="voucher-divider"></div>
+
+                                <div class="voucher-info">
+                                    <h6>[SNACKOO] - Giảm 20K</h6>
+                                    <p>Cho hóa đơn từ 199K</p>
+                                    <span>01/01/2026 - 31/03/2026</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="voucher-card">
+                                <img src="~/images/voucher/201k.png" class="voucher-img">
+
+                                <div class="voucher-divider"></div>
+
+                                <div class="voucher-info">
+                                    <h6>[SNACKOO] - Giảm 30K</h6>
+                                    <p>Cho hóa đơn từ 199K</p>
+                                    <span>01/01/2026 - 31/03/2026</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="voucher-card">
+                                <img src="~/images/voucher/30k.png" class="voucher-img">
+
+                                <div class="voucher-divider"></div>
+
+                                <div class="voucher-info">
+                                    <h6>[SNACKOO] - Giảm 20K</h6>
+                                    <p>Cho hóa đơn từ 199K</p>
+                                    <span>01/01/2026 - 31/03/2026</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- SLIDE 2 -->
+                <div class="carousel-item">
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <div class="voucher-card">
+                                <img src="~/images/voucher/40k.png" class="voucher-img">
+
+                                <div class="voucher-divider"></div>
+
+                                <div class="voucher-info">
+                                    <h6>[SNACKOO] - Giảm 40K</h6>
+                                    <p>Cho hóa đơn từ 199K</p>
+                                    <span>01/01/2026 - 31/03/2026</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="voucher-card">
+                                <img src="~/images/voucher/20k.png" class="voucher-img">
+
+                                <div class="voucher-divider"></div>
+
+                                <div class="voucher-info">
+                                    <h6>[SNACKOO] - Giảm 20K</h6>
+                                    <p>Cho hóa đơn từ 199K</p>
+                                    <span>01/01/2026 - 31/03/2026</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="voucher-card">
+                                <img src="~/images/voucher/50k.png" class="voucher-img">
+
+                                <div class="voucher-divider"></div>
+
+                                <div class="voucher-info">
+                                    <h6>[SNACKOO] - Giảm 50K</h6>
+                                    <p>Cho hóa đơn từ 199K</p>
+                                    <span>01/01/2026 - 31/03/2026</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- CONTROLS -->
+            <button class="carousel-control-prev" type="button"
+                    data-bs-target="#voucherSlider" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+
+            <button class="carousel-control-next" type="button"
+                    data-bs-target="#voucherSlider" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+
+        </div>
+    </div>
+</div>
+
+@model List<web_fastfood_Snakoo.Models.Food>
+@using web_fastfood_Snakoo.Models
+
+@{
+    var categories = ViewBag.Categories as List<Category>;
+    var currentCat = Context.Request.Query["categoryId"];
+    var foods = Model.ToList();
+    int itemsPerSlide = 4;
+    int slideCount = (int)Math.Ceiling((double)foods.Count / itemsPerSlide);
+}
+
+<!-- ===== MUA GÌ HÔM NAY ===== -->
+<div class="container my-5">
+
+    <!-- TITLE -->
+    <div class="text-center mb-4">
+        <span class="buytoday-title">Ăn Gì Hôm Nay</span>
+    </div>
+
+    <!-- CATEGORY -->
+    <div class="d-flex justify-content-center flex-wrap gap-2 mb-4">
+        @foreach (var c in categories)
+        {
+            <a asp-action="Index"
+               asp-route-categoryId="@c.CategoryId"
+               class="buytoday-cat @(currentCat == c.CategoryId.ToString() ? "active" : "")">
+                @c.CategoryName
+            </a>
+        }
+    </div>
+
+    <!-- PRODUCT SLIDER -->
+    <div id="foodSlider" class="carousel slide position-relative" data-bs-ride="carousel">
+        <div class="carousel-inner">
+
+            @for (int i = 0; i < slideCount; i++)
+            {
+                <div class="carousel-item @(i == 0 ? "active" : "")">
+                    <div class="row g-4 justify-content-center">
+
+                        @foreach (var food in foods.Skip(i * itemsPerSlide).Take(itemsPerSlide))
+                        {
+                            var lastPrice = food.FoodPriceHistories?
+                                .OrderByDescending(p => p.ChangedAt)
+                                .FirstOrDefault();
+
+                            <div class="col-6 col-md-3">
+
+                                <!-- CLICK TO DETAIL -->
+                                <a asp-controller="Food"
+                                   asp-action="Details"
+                                   asp-route-id="@food.FoodId"
+                                   class="text-decoration-none text-dark">
+
+                                    <div class="buy-card h-100">
+
+                                        <div class="position-relative">
+                                            <img src="~/images/foods/@food.Image"
+                                                 alt="@food.FoodName">
+
+                                            <!-- CART ICON -->
+                                            <div class="buy-cart open-cart-popup"
+                                                 data-id="@food.FoodId"
+                                                 data-name="@food.FoodName"
+                                                 data-price="@food.Price"
+                                                 data-image="@food.Image"
+                                                 data-type="Food">
+                                                <i class="bi bi-cart text-danger fs-5"></i>
+                                            </div>
+                                        </div>
+
+                                        <h6 class="mt-2 mb-1">@food.FoodName</h6>
+
+                                        <!-- OLD PRICE -->
+                                        @if (lastPrice != null && lastPrice.OldPrice > food.Price)
+                                        {
+                                            <div class="old-price">
+                                                @lastPrice.OldPrice.ToString("N0") đ
+                                            </div>
+                                        }
+
+                                        <!-- NEW PRICE -->
+                                        <div class="new-price">
+                                            @if (lastPrice != null && lastPrice.OldPrice > food.Price)
+                                            {
+                                                var percent =
+                                                (int)((lastPrice.OldPrice - food.Price)
+                                                / lastPrice.OldPrice * 100);
+
+                                                <span class="discount">-@percent%</span>
+                                            }
+                                            @food.Price.ToString("N0") đ
+                                        </div>
+
+                                        <!-- RATING -->
+                                        <div class="product-rating">
+                                            @for (int r = 1; r <= 5; r++)
+                                            {
+                                                if (r <= Math.Round(food.AverageRating))
+                                                {
+                                                    <i class="bi bi-star-fill text-warning"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="bi bi-star text-warning"></i>
+                                                }
+                                            }
+                                            <span>
+                                                @food.AverageRating.ToString("0.0") |
+                                                Đánh giá: @food.ReviewCount
+                                            </span>
+                                        </div>
+
+                                    </div>
+                                </a>
+                            </div>
+
+                        }
+
+                    </div>
+                </div>
+            }
+
+        </div>
+
+        <!-- ARROWS -->
+        <button class="carousel-control-prev" type="button"
+                data-bs-target="#foodSlider" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+
+        <button class="carousel-control-next" type="button"
+                data-bs-target="#foodSlider" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+
+    <!-- VIEW ALL -->
+    <div class="text-center mt-4">
+    <a asp-controller="Product"
+       asp-action="Index"
+       class="btn btn-outline-secondary px-4">
+        Xem tất cả sản phẩm
+    </a>
+</div>
+
+</div>
+@{
+    var combos = ViewBag.Combos as List<Combo>;
+    int comboPerSlide = 4;
+    int comboSlideCount = (int)Math.Ceiling((double)combos.Count / comboPerSlide);
+}
+
+<!-- ===== COMBO KHUYẾN MÃI – BANNER TRÀN VIỀN ===== -->
+<section class="full-bg-section"
+         style="background-image:url('@Url.Content("~/images/bg/combo-bg.png")')">
+
+    <div class="container position-relative">
+
+        <!-- TITLE NỔI -->
+        <div class="section-title-pill">
+            Combo Ưu Đãi
+        </div>
+
+        <!-- BOX TRẮNG -->
+        <div class="full-bg-box mt-5">
+
+            <!-- SLIDER -->
+            <div id="comboSlider"
+                 class="carousel slide position-relative"
+                 data-bs-ride="carousel">
+
+                <div class="carousel-inner">
+
+                    @for (int i = 0; i < comboSlideCount; i++)
+                    {
+                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                            <div class="row g-4 justify-content-center">
+
+                                @foreach (var combo in combos.Skip(i * comboPerSlide).Take(comboPerSlide))
+                                {
+                                    <div class="col-6 col-md-3">
+                                        <a asp-controller="Combo"
+                                           asp-action="Details"
+                                           asp-route-id="@combo.ComboId"
+                                           class="text-decoration-none text-dark">
+
+                                            <div class="buy-card h-100">
+
+                                                <img src="~/images/combos/@combo.Image"
+                                                     alt="@combo.ComboName"
+                                                     class="img-fluid">
+
+                                                <!-- CART ICON -->
+                                                <div class="buy-cart open-cart-popup"
+                                                     data-id="@combo.ComboId"
+                                                     data-name="@combo.ComboName"
+                                                     data-price="@combo.Price"
+                                                     data-image="@combo.Image"
+                                                     data-type="Combo">
+                                                    <i class="bi bi-cart"></i>
+                                                </div>
+
+                                                <h6 class="mt-2 mb-1">
+                                                    @combo.ComboName
+                                                </h6>
+
+                                                <div class="new-price">
+                                                    @combo.Price.ToString("N0") đ
+                                                </div>
+
+                                            </div>
+                                        </a>
+                                    </div>
+                                }
+
+                            </div>
+                        </div>
+                    }
+
+                </div>
+
+                <!-- ARROWS -->
+                <button class="carousel-control-prev"
+                        type="button"
+                        data-bs-target="#comboSlider"
+                        data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+
+                <button class="carousel-control-next"
+                        type="button"
+                        data-bs-target="#comboSlider"
+                        data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+
+            </div>
+
+            <!-- VIEW ALL -->
+            <div class="text-center mt-4">
+                <a asp-controller="Product"
+                   asp-action="Index"
+                   asp-route-type="Food"
+                   class="btn btn-outline-secondary px-4">
+                    Xem tất cả món ăn
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+<!-- ===== DOUBLE BANNER ===== -->
+<div class="container my-5">
+    <div class="row g-4">
+
+        <!-- BANNER LEFT -->
+        <div class="col-md-6">
+            <a href="#" class="banner-box banner-left">
+                <img src="~/images/banner/banner-left.png"
+                     alt="Banner doanh nghiệp">
+            </a>
+        </div>
+
+        <!-- BANNER RIGHT -->
+        <div class="col-md-6">
+            <a href="#" class="banner-box banner-right">
+                <img src="~/images/banner/banner-right.png"
+                     alt="Banner mua online">
+            </a>
+        </div>
+
+    </div>
+</div>
+
+@{
+    var hotItems = ViewBag.HotItems as List<object>;
+    int hotPerRow = 4;
+}
+<!-- ===== MÓN ĂN HOT ===== -->
+<div class="container my-5">
+
+    <!-- TITLE -->
+    <div class="text-center mb-4">
+        <span class="buytoday-title">🔥 Món Ăn Hot</span>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+
+        @foreach (var item in hotItems)
+        {
+            <!-- FOOD -->
+            if (item is Food food)
+            {
+                <div class="col-6 col-md-3">
+                    <a asp-controller="Food"
+                       asp-action="Details"
+                       asp-route-id="@food.FoodId"
+                       class="text-decoration-none text-dark">
+
+                        <div class="buy-card h-100">
+
+                            <img src="~/images/foods/@food.Image"
+                                 alt="@food.FoodName">
+
+                            <span class="discount position-absolute top-0 start-0 m-2">
+                                HOT
+                            </span>
+
+                            <div class="buy-cart open-cart-popup"
+                                 data-id="@food.FoodId"
+                                 data-name="@food.FoodName"
+                                 data-price="@food.Price"
+                                 data-image="@food.Image"
+                                 data-type="Food">
+                                <i class="bi bi-cart"></i>
+                            </div>
+
+                            <h6 class="mt-2 mb-1">@food.FoodName</h6>
+
+                            <div class="new-price">
+                                @food.Price.ToString("N0") đ
+                            </div>
+
+                        </div>
+                    </a>
+                </div>
+            }
+            else if (item is Combo combo)
+            {
+                <div class="col-6 col-md-3">
+                    <a asp-controller="Combo"
+                       asp-action="Details"
+                       asp-route-id="@combo.ComboId"
+                       class="text-decoration-none text-dark">
+
+                        <div class="buy-card h-100">
+
+                            <img src="~/images/combos/@combo.Image"
+                                 alt="@combo.ComboName">
+
+                            <span class="discount position-absolute top-0 start-0 m-2">
+                                COMBO
+                            </span>
+
+                            <div class="buy-cart open-cart-popup"
+                                 data-id="@combo.ComboId"
+                                 data-name="@combo.ComboName"
+                                 data-price="@combo.Price"
+                                 data-image="@combo.Image"
+                                 data-type="Combo">
+                                <i class="bi bi-cart"></i>
+                            </div>
+
+                            <h6 class="mt-2 mb-1">@combo.ComboName</h6>
+
+                            <div class="new-price">
+                                @combo.Price.ToString("N0") đ
+                            </div>
+
+                        </div>
+                    </a>
+                </div>
+            }
+        }
+
+    </div>
+    <!-- VIEW ALL -->
+    <div class="text-center mt-4">
+        <a asp-controller="Product"
+           asp-action="Index"
+           asp-route-type="Food"
+           class="btn btn-outline-secondary px-4">
+            Xem thêm
+        </a>
+    </div>
+
+
+</div>
+
+
+
+@* <!-- ===== COMBO KHUYẾN MÃI (CÓ BANNER TRÀN VIỀN) ===== -->
+<div class="full-bg-section"
+     style="background-image:url('@Url.Content("~/images/bg/combo-bg.png")')">
+
+    <div class="container-fluid position-relative px-0">
+
+
+        <!-- TITLE NỔI -->
+        <div class="section-title-pill">
+            Combo Ưu Đãi
+        </div>
+
+        <!-- BOX TRẮNG -->
+        <div class="full-bg-box mt-4">
+
+            <!-- SLIDER -->
+            <div id="comboSlider"
+                 class="carousel slide position-relative"
+                 data-bs-ride="carousel">
+
+                <div class="carousel-inner">
+
+                    @for (int i = 0; i < comboSlideCount; i++)
+                    {
+                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                            <div class="row g-4 justify-content-center">
+
+                                @foreach (var combo in combos.Skip(i * comboPerSlide).Take(comboPerSlide))
+                                {
+                                    <div class="col-6 col-md-3">
+                                        <a asp-controller="Combo"
+                                           asp-action="Details"
+                                           asp-route-id="@combo.ComboId"
+                                           class="text-decoration-none text-dark">
+
+                                            <div class="buy-card h-100">
+                                                <img src="~/images/combos/@combo.Image"
+                                                     alt="@combo.ComboName">
+
+                                                <!-- CART ICON -->
+                                                <div class="buy-cart">
+                                                    <i class="bi bi-cart"></i>
+                                                </div>
+
+                                                <h6 class="mt-2 mb-1">@combo.ComboName</h6>
+
+                                                <div class="new-price">
+                                                    @combo.Price.ToString("N0") đ
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                }
+
+                            </div>
+                        </div>
+                    }
+
+                </div>
+
+                <!-- ARROWS -->
+                <button class="carousel-control-prev"
+                        type="button"
+                        data-bs-target="#comboSlider"
+                        data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+
+                <button class="carousel-control-next"
+                        type="button"
+                        data-bs-target="#comboSlider"
+                        data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+
+            </div>
+            <!-- VIEW ALL -->
+            <div class="text-center mt-4">
+                <a asp-controller="Combo"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary px-4">
+                    Xem tất cả sản phẩm
+                </a>
+            </div>
+        </div>
+    </div>
+</div> *@

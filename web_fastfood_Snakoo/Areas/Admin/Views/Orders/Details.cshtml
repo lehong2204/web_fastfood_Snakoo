@@ -1,0 +1,504 @@
+﻿@* @model web_fastfood_Snakoo.Models.Order
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>Order</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.OrderDate)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.OrderDate)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.TotalAmount)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.TotalAmount)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Status)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Status)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.User)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.User.UserId)
+        </dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.OrderId">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div> *@
+@* @model web_fastfood_Snakoo.Models.Order
+
+@{
+    ViewData["Title"] = "Chi Tiết Đơn Hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var (bgColor, textColor, badgeText) = Model.Status switch
+    {
+        "Da giao" => ("#e8f5e9", "#2e7d32", "Đã giao"),
+        "Dang giao" => ("#fff8e1", "#f57f17", "Đang giao"),
+        _ => ("#f5f5f5", "#616161", "Chưa giao")
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Chi Tiết Đơn Hàng <span class="text-danger">#@Model.OrderId</span></h5>
+        <small class="text-muted">@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</small>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-warning btn-sm"
+                onclick="window.location.href='@Url.Action("Edit", "Orders", new { area = "Admin" })/@Model.OrderId'">
+            <i class="bi bi-pencil me-1"></i> Sửa trạng thái
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm"
+                onclick="window.location.href='@Url.Action("Index", "Orders", new { area = "Admin" })'">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại
+        </button>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Thông tin khách hàng -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3 text-muted text-uppercase" style="font-size:11px;letter-spacing:1px">
+                    <i class="bi bi-person me-1"></i> Khách Hàng
+                </h6>
+                <div class="fw-semibold fs-6">@Model.User?.FullName</div>
+                <div class="text-muted small mt-1">@Model.User?.Email</div>
+                <div class="text-muted small">@Model.User?.Phone</div>
+                <hr class="my-3" />
+                <h6 class="fw-bold mb-2 text-muted text-uppercase" style="font-size:11px;letter-spacing:1px">
+                    <i class="bi bi-info-circle me-1"></i> Trạng Thái
+                </h6>
+                <span class="badge rounded-pill px-3 py-2"
+                      style="background:@bgColor;color:@textColor;font-weight:600;font-size:13px">
+                    @badgeText
+                </span>
+                <hr class="my-3" />
+                <h6 class="fw-bold mb-2 text-muted text-uppercase" style="font-size:11px;letter-spacing:1px">
+                    <i class="bi bi-cash me-1"></i> Tổng Tiền
+                </h6>
+                <div class="fw-bold text-danger fs-5">@Model.TotalAmount.ToString("#,##0")đ</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chi tiết món -->
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+                <div class="px-4 py-3 border-bottom">
+                    <h6 class="fw-bold mb-0 text-muted text-uppercase" style="font-size:11px;letter-spacing:1px">
+                        <i class="bi bi-basket2 me-1"></i> Danh Sách Món
+                    </h6>
+                </div>
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="border-bottom">
+                        <tr class="text-uppercase small text-muted">
+                            <th class="ps-4 py-3">Món</th>
+                            <th class="py-3">Đơn Giá</th>
+                            <th class="py-3">SL</th>
+                            <th class="py-3 text-end pe-4">Thành Tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.OrderDetails != null && Model.OrderDetails.Any())
+                        {
+                            @foreach (var detail in Model.OrderDetails)
+                            {
+                                var name = detail.Food?.FoodName ?? detail.Combo?.ComboName ?? "—";
+                                var price = detail.Food?.Price ?? detail.Combo?.Price ?? 0;
+                                <tr>
+                                    <td class="ps-4 fw-semibold">@name</td>
+                                    <td class="text-muted">@price.ToString("#,##0")đ</td>
+                                    <td>x@detail.Quantity</td>
+                                    <td class="text-end pe-4 fw-semibold text-danger">
+                                        @((price * detail.Quantity).ToString("#,##0"))đ
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">
+                                    Không có chi tiết đơn hàng.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div> *@
+@* @model web_fastfood_Snakoo.Models.Order
+
+@{
+    ViewData["Title"] = "Chi Tiết Đơn Hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var (bgColor, textColor, badgeText) = Model.Status switch
+    {
+        "Da giao" => ("#e8f5e9", "#2e7d32", "Đã giao"),
+        "Dang giao" => ("#fff8e1", "#f57f17", "Đang giao"),
+        _ => ("#f5f5f5", "#616161", "Chưa giao")
+    };
+
+    var initials = string.IsNullOrEmpty(Model.User?.FullName) ? "?" :
+        Model.User.FullName.Trim().Split(' ').Last().Substring(0, 1).ToUpper();
+    var colors = new[] { "#e57373", "#64b5f6", "#81c784", "#ffb74d", "#ba68c8", "#4dd0e1" };
+    var avatarColor = colors[Math.Abs((Model.User?.FullName ?? "").GetHashCode()) % colors.Length];
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Chi Tiết Đơn Hàng <span class="text-danger">#@Model.OrderId</span></h5>
+        <small class="text-muted">@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</small>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-warning btn-sm"
+                onclick="window.location.href='/Admin/Orders/Edit/@Model.OrderId'">
+            <i class="bi bi-pencil me-1"></i> Sửa trạng thái
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm"
+                onclick="window.location.href='/Admin/Orders'">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại
+        </button>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- Thông tin khách hàng -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+
+                <!-- Avatar + tên -->
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    @if (!string.IsNullOrEmpty(Model.User?.Avatar))
+                    {
+                        <img src="/images/avatars/@Model.User.Avatar"
+                             class="rounded-circle flex-shrink-0"
+                             width="56" height="56" style="object-fit:cover"
+                             onerror="this.style.display='none'" />
+                    }
+                    else
+                    {
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0"
+                             style="width:56px;height:56px;background:@avatarColor;font-size:20px">
+                            @initials
+                        </div>
+                    }
+                    <div>
+                        <div class="fw-bold">@Model.User?.FullName</div>
+                        <small class="text-muted">@Model.User?.Email</small>
+                    </div>
+                </div>
+
+                <table class="table table-borderless table-sm mb-3">
+                    <tbody>
+                        <tr>
+                            <td class="text-muted ps-0" style="width:90px">SĐT</td>
+                            <td>@(string.IsNullOrEmpty(Model.User?.Phone) ? "—" : Model.User.Phone)</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted ps-0">Địa chỉ</td>
+                            <td>@(string.IsNullOrEmpty(Model.User?.Address) ? "—" : Model.User.Address)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <hr class="my-2" />
+
+                <div class="mb-2">
+                    <small class="text-muted text-uppercase fw-semibold">Trạng thái</small>
+                    <div class="mt-1">
+                        <span class="badge rounded-pill px-3 py-2"
+                              style="background:@bgColor;color:@textColor;font-weight:600;font-size:13px">
+                            @badgeText
+                        </span>
+                    </div>
+                </div>
+
+                <hr class="my-2" />
+
+                <div>
+                    <small class="text-muted text-uppercase fw-semibold">Tổng tiền</small>
+                    <div class="fw-bold text-danger fs-5 mt-1">@Model.TotalAmount.ToString("#,##0")đ</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách món -->
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+                <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0 text-muted text-uppercase small">
+                        <i class="bi bi-basket2 me-1"></i> Danh Sách Món
+                    </h6>
+                    <span class="badge bg-secondary">@(Model.OrderDetails?.Count ?? 0) món</span>
+                </div>
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="border-bottom">
+                        <tr class="text-uppercase small text-muted">
+                            <th class="ps-4 py-3">Món</th>
+                            <th class="py-3">Loại</th>
+                            <th class="py-3">Đơn Giá</th>
+                            <th class="py-3">SL</th>
+                            <th class="py-3 text-end pe-4">Thành Tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.OrderDetails != null && Model.OrderDetails.Any())
+                        {
+                            @foreach (var detail in Model.OrderDetails)
+                            {
+                                var isCombo = detail.Combo != null;
+                                var name = isCombo ? detail.Combo!.ComboName : (detail.Food?.FoodName ?? "—");
+                                var price = detail.Price > 0 ? detail.Price
+                                : (isCombo ? (detail.Combo?.Price ?? 0) : (detail.Food?.Price ?? 0));
+                                var image = isCombo ? detail.Combo?.Image : detail.Food?.Image;
+                                var imgPath = isCombo ? "/images/combos/" : "/images/foods/";
+
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center gap-2">
+                                            @if (!string.IsNullOrEmpty(image))
+                                            {
+                                                <img src="@imgPath@image"
+                                                     class="rounded" width="40" height="40"
+                                                     style="object-fit:cover"
+                                                     onerror="this.src='/images/no-image.png'" />
+                                            }
+                                            else
+                                            {
+                                                <div class="rounded bg-light d-flex align-items-center justify-content-center"
+                                                     style="width:40px;height:40px">
+                                                    <i class="bi bi-image text-muted"></i>
+                                                </div>
+                                            }
+                                            <span class="fw-semibold">@name</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if (isCombo)
+                                        {
+                                            <span class="badge" style="background:#fff3e0;color:#e65100">Combo</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge" style="background:#e3f2fd;color:#1565c0">Món lẻ</span>
+                                        }
+                                    </td>
+                                    <td class="text-muted">@price.ToString("#,##0")đ</td>
+                                    <td>x@detail.Quantity</td>
+                                    <td class="text-end pe-4 fw-semibold text-danger">
+                                        @((price * detail.Quantity).ToString("#,##0"))đ
+                                    </td>
+                                </tr>
+                            }
+
+                            <!-- Tổng cộng -->
+                            <tr class="border-top">
+                                <td colspan="4" class="ps-4 fw-bold text-end pe-2">Tổng cộng:</td>
+                                <td class="pe-4 fw-bold text-danger fs-5 text-end">
+                                    @Model.TotalAmount.ToString("#,##0")đ
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    Không có chi tiết đơn hàng.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div> *@
+@model web_fastfood_Snakoo.Models.Order
+
+@{
+    ViewData["Title"] = "Chi Tiết Đơn Hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var (bgColor, textColor, badgeText) = Model.Status switch
+    {
+        "Da giao" => ("#e8f5e9", "#2e7d32", "Đã giao"),
+        "Dang giao" => ("#fff8e1", "#f57f17", "Đang giao"),
+        _ => ("#f5f5f5", "#616161", "Chưa giao")
+    };
+    var initials = string.IsNullOrEmpty(Model.User?.FullName) ? "?" :
+        Model.User.FullName.Trim().Split(' ').Last().Substring(0, 1).ToUpper();
+    var colors = new[] { "#e57373", "#64b5f6", "#81c784", "#ffb74d", "#ba68c8", "#4dd0e1" };
+    var avatarColor = colors[Math.Abs((Model.User?.FullName ?? "").GetHashCode()) % colors.Length];
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Chi Tiết Đơn Hàng <span class="text-danger">#@Model.OrderId</span></h5>
+        <small class="text-muted">@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</small>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-warning btn-sm"
+                onclick="window.location.href='/admin/orders/edit/@Model.OrderId'">
+            <i class="bi bi-pencil me-1"></i> Sửa trạng thái
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm"
+                onclick="window.location.href='/admin/orders'">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại
+        </button>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    @if (!string.IsNullOrEmpty(Model.User?.Avatar))
+                    {
+                        <img src="/images/avatars/@Model.User.Avatar"
+                             class="rounded-circle flex-shrink-0"
+                             width="56" height="56" style="object-fit:cover"
+                             onerror="this.style.display='none'" />
+                    }
+                    else
+                    {
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0"
+                             style="width:56px;height:56px;background:@avatarColor;font-size:20px">
+                            @initials
+                        </div>
+                    }
+                    <div>
+                        <div class="fw-bold">@Model.User?.FullName</div>
+                        <small class="text-muted">@Model.User?.Email</small>
+                    </div>
+                </div>
+                <table class="table table-borderless table-sm mb-3">
+                    <tr><td class="text-muted ps-0" style="width:90px">SĐT</td><td>@(string.IsNullOrEmpty(Model.User?.Phone) ? "—" : Model.User.Phone)</td></tr>
+                    <tr><td class="text-muted ps-0">Địa chỉ</td><td>@(string.IsNullOrEmpty(Model.User?.Address) ? "—" : Model.User.Address)</td></tr>
+                </table>
+                <hr class="my-2" />
+                <small class="text-muted text-uppercase fw-semibold">Trạng thái</small>
+                <div class="mt-1 mb-3">
+                    <span class="badge rounded-pill px-3 py-2"
+                          style="background:@bgColor;color:@textColor;font-weight:600;font-size:13px">
+                        @badgeText
+                    </span>
+                </div>
+                <hr class="my-2" />
+                <small class="text-muted text-uppercase fw-semibold">Tổng tiền</small>
+                <div class="fw-bold text-danger fs-5 mt-1">@Model.TotalAmount.ToString("#,##0")đ</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+                <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0 text-muted text-uppercase small">
+                        <i class="bi bi-basket2 me-1"></i> Danh Sách Món
+                    </h6>
+                    <span class="badge bg-secondary">@(Model.OrderDetails?.Count ?? 0) món</span>
+                </div>
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="border-bottom">
+                        <tr class="text-uppercase small text-muted">
+                            <th class="ps-4 py-3">Món</th>
+                            <th class="py-3">Loại</th>
+                            <th class="py-3">Đơn Giá</th>
+                            <th class="py-3">SL</th>
+                            <th class="py-3 text-end pe-4">Thành Tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.OrderDetails != null && Model.OrderDetails.Any())
+                        {
+                            @foreach (var detail in Model.OrderDetails)
+                            {
+                                var isCombo = detail.Combo != null;
+                                var name = isCombo ? detail.Combo!.ComboName : (detail.Food?.FoodName ?? "—");
+                                var price = detail.Price > 0 ? detail.Price
+                                : (isCombo ? (detail.Combo?.Price ?? 0) : (detail.Food?.Price ?? 0));
+                                var image = isCombo ? detail.Combo?.Image : detail.Food?.Image;
+                                var imgPath = isCombo ? "/images/combos/" : "/images/foods/";
+
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center gap-2">
+                                            @if (!string.IsNullOrEmpty(image))
+                                            {
+                                                <img src="@imgPath@image" class="rounded" width="40" height="40"
+                                                     style="object-fit:cover" onerror="this.src='/images/no-image.png'" />
+                                            }
+                                            else
+                                            {
+                                                <div class="rounded bg-light d-flex align-items-center justify-content-center"
+                                                     style="width:40px;height:40px">
+                                                    <i class="bi bi-image text-muted"></i>
+                                                </div>
+                                            }
+                                            <span class="fw-semibold">@name</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if (isCombo)
+                                        {
+                                            <span class="badge" style="background:#fff3e0;color:#e65100">Combo</span>
+                                        }
+                                        else
+                                        {
+
+                                            <span class="badge" style="background:#e3f2fd;color:#1565c0">Món lẻ</span>
+                                        }
+                                    </td>
+                                    <td class="text-muted">@price.ToString("#,##0")đ</td>
+                                    <td>x@detail.Quantity</td>
+                                    <td class="text-end pe-4 fw-semibold text-danger">
+                                        @((price * detail.Quantity).ToString("#,##0"))đ
+                                    </td>
+                                </tr>
+                            }
+                            <tr class="border-top">
+                                <td colspan="4" class="fw-bold text-end pe-2">Tổng cộng:</td>
+                                <td class="pe-4 fw-bold text-danger fs-5 text-end">
+                                    @Model.TotalAmount.ToString("#,##0")đ
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            <tr><td colspan="5" class="text-center py-4 text-muted">Không có chi tiết đơn hàng.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+

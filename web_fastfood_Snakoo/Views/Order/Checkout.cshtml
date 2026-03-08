@@ -1,0 +1,719 @@
+﻿@model List<web_fastfood_Snakoo.Models.CartItemVM>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+@{
+    ViewData["Title"] = "Thanh toán";
+    decimal total = Model.Sum(x => x.Price * x.Quantity);
+}
+
+<style>
+    .checkout-wrapper {
+        max-width: 1200px;
+        margin: 40px auto;
+    }
+
+    .checkout-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        padding: 30px;
+    }
+
+    .checkout-title {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 25px;
+    }
+
+    .form-control {
+        border-radius: 8px;
+        padding: 10px;
+    }
+
+    .order-summary-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+
+    .order-total {
+        font-size: 18px;
+        font-weight: bold;
+        color: #ff5722;
+    }
+
+    .place-order-btn {
+        background: #ff5722;
+        color: white;
+        font-weight: 600;
+        padding: 12px;
+        border-radius: 8px;
+    }
+
+        .place-order-btn:hover {
+            background: #e64a19;
+        }
+
+    .address-row .address-selects {
+        display: flex;
+        gap: 10px;
+    }
+
+    .address-row select {
+        flex: 1;
+    }
+
+    .payment-methods {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+   .checkout-card {
+    position: relative;
+    z-index: 1;
+}
+
+.address-row {
+    position: relative;
+    z-index: 999;
+}
+
+.address-row select {
+    position: relative;
+    z-index: 9999;
+}
+
+    .shipping-box,
+    .payment-box {
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        transition: 0.3s;
+    }
+
+        .shipping-box input,
+        .payment-box input {
+            margin-right: 8px;
+        }
+
+    .bank-options {
+        margin-top: 15px;
+        padding-left: 25px;
+        display: none;
+        animation: slideDown 0.3s ease forwards;
+    }
+
+    .bank-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        cursor: pointer;
+    }
+
+        .bank-item img {
+            width: 40px;
+            height: auto;
+        }
+
+    @@keyframes slideDown {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+    /* thí nghiệm */
+    /* .selected-address-box {
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 15px;
+        background: #fafafa;
+        min-height: 80px;
+    }
+
+    .map-box iframe {
+        width: 100%;
+    } */
+    .success-popup {
+        position: fixed;
+        top: 80px; /* nằm dưới header */
+        right: -400px;
+        min-width: 320px;
+        background: #4CAF50;
+        color: white;
+        padding: 18px 25px 30px 25px;
+        border-radius: 12px;
+        font-weight: 600;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+        transition: right 0.5s ease;
+        z-index: 999999;
+        overflow: hidden;
+    }
+
+        /* Khi hiện */
+        .success-popup.show {
+            right: 20px;
+        }
+
+        /* Thanh thời gian */
+        .success-popup::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 5px;
+            width: 100%;
+            background: rgba(255,255,255,0.7);
+            transform-origin: left;
+            animation: countdown 1.5s linear forwards;
+        }
+
+    @@keyframes countdown {
+        from
+
+    {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0);
+    }
+
+    }
+
+    .address-selects {
+        display: flex;
+        gap: 10px;
+    }
+
+    .address-item {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .field-error {
+        color: red;
+        font-size: 14px;
+        margin-top: 4px;
+    }
+
+    .order-summary-product {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .order-summary-product img {
+            width: 55px;
+            height: 55px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+    .order-summary-info {
+        flex: 1;
+    }
+</style>
+
+<div class="checkout-wrapper">
+
+    <div class="row g-4">
+
+        <!-- LEFT: FORM -->
+        <div class="col-lg-7">
+            <div class="checkout-card">
+
+                <div class="checkout-title">Thông tin thanh toán</div>
+
+                <form id="checkoutForm" novalidate>
+
+                    <!-- Họ và tên -->
+                    <div class="mb-3">
+                        <label>Họ và tên *</label>
+                        <input type="text" name="FullName"
+                               value="@ViewBag.FullName"
+                               placeholder="Nhập họ tên" class="form-control" required />
+                    </div>
+
+                    <!-- Số điện thoại -->
+                    <div class="mb-3">
+                        <label>Số điện thoại *</label>
+                        <input type="text" name="Phone"
+                               value="@ViewBag.Phone"
+                               placeholder="Nhập số điện thoại" class="form-control" required />
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label>Email *</label>
+                        <input type="email" name="Email"
+                               value="@ViewBag.Email"
+                               placeholder="Nhập email" class="form-control" required />
+                    </div>
+
+                    <!-- ADDRESS 3 CẤP -->
+                    <div class="form-group address-row mb-3">
+                        <label>
+                            Tỉnh/Thành phố - Quận/Huyện - Phường/Xã
+                            <span style="color:red">*</span>
+                        </label>
+
+                        <div class="address-selects">
+
+                            <div class="address-item">
+                                <select id="province" name="Province" class="form-control" required>
+                                    <option value="">Chọn tỉnh/thành phố</option>
+                                </select>
+                            </div>
+
+                            <div class="address-item">
+                                <select id="district" name="District" class="form-control" required>
+                                    <option value="">Chọn quận/huyện</option>
+                                </select>
+                            </div>
+
+                            <div class="address-item">
+                                <select id="ward" name="Ward" class="form-control" required>
+                                    <option value="">Chọn phường/xã</option>
+                                </select>
+                            </div>
+
+                        </div>
+                    </div>
+                    <!--đoạn này đnag thí nghiệm chưa xong
+                    <div class="selected-address-box mt-3">
+                        <strong>Địa chỉ đã chọn:</strong>
+                        <div id="selectedAddressText" style="margin-top:8px;">
+                            Chưa chọn đầy đủ địa chỉ
+                        </div>
+                    </div>
+
+                    <div class="map-box mt-3">
+                        <iframe id="mapFrame"
+                                width="100%"
+                                height="250"
+                                style="border:0; border-radius:10px;"
+                                loading="lazy"
+                                allowfullscreen>
+                        </iframe>
+                    </div>-->
+                    <!-- ĐỊA CHỈ CHI TIẾT -->
+                    <div class="mb-3">
+                        <label>
+                            Địa chỉ cụ thể (Số nhà, tên đường)
+                            <span style="color:red">*</span>
+                        </label>
+                        <!-- <input type="text"
+                               class="form-control"
+                               name="DetailAddress"
+                               
+                               required /> -->
+                        <input type="text" name="DetailAddress" placeholder="Ví dụ: 123 Nguyễn Văn A" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label><strong>Phương thức vận chuyển</strong></label>
+
+                        <div class="shipping-box">
+                            <label>
+                                <input type="radio" name="shipping" checked />
+                                Freeship đơn hàng
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label><strong>Phương thức thanh toán</strong></label>
+
+                        <!-- COD -->
+                        <div class="payment-box">
+                            <label>
+                                <!-- <input type="radio" name="payment" value="cod" checked /> -->
+                                <input type="radio" name="PaymentMethod" value="cod" checked />
+                                Thanh toán khi nhận hàng (COD)
+                            </label>
+                        </div>
+
+                        <!-- CHUYỂN KHOẢN -->
+                        <div class="payment-box">
+                            <label>
+                                <!-- <input type="radio" name="payment" value="bank" /> -->
+                                <input type="radio" name="PaymentMethod" value="bank" />
+                                Chuyển khoản ngân hàng
+                            </label>
+
+                            <div class="bank-options" id="bankOptions">
+                                <div class="bank-item">
+                                    <input type="radio" name="bankType" />
+                                    <img src="~/images/icons/momo.jpg" />
+                                    Thanh toán MoMo
+                                </div>
+
+                                <div class="bank-item">
+                                    <input type="radio" name="bankType" />
+                                    <img src="~/images/icons/vietinbank.png" />
+                                    VietinBank
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+        <!-- RIGHT: ORDER SUMMARY -->
+        <div class="col-lg-5">
+            <div class="checkout-card">
+
+                <div class="checkout-title">Đơn hàng của bạn</div>
+
+                @foreach (var item in Model)
+                {
+                    <div class="order-summary-item">
+
+                        <div class="order-summary-product">
+
+                            <!-- Ảnh sản phẩm -->
+                            <img src="@(item.Type == "Food"
+                                                         ? "/images/foods/" + item.Image
+                                                         : "/images/combos/" + item.Image)"
+                             alt="@item.Name" />
+
+                            <div class="order-summary-info">
+                                @item.Name x @item.Quantity
+                            </div>
+
+                        </div>
+
+                        <span>
+                            @( (item.Price * item.Quantity).ToString("N0") ) đ
+                        </span>
+
+                    </div>
+                                }
+
+                <hr />
+
+                <div class="order-summary-item">
+                    <strong>Tạm tính</strong>
+                    <strong>@total.ToString("N0") đ</strong>
+                </div>
+
+                <div class="order-summary-item">
+                    <strong>Phí giao hàng</strong>
+                    <span>--</span>
+                </div>
+
+                <hr />
+
+                <div class="order-summary-item order-total">
+                    <span>Tổng</span>
+                    <span>@total.ToString("N0") đ</span>
+                </div>
+
+                <button type="submit"
+                        form="checkoutForm"
+                        class="btn place-order-btn w-100 mt-4">
+                    ĐẶT HÀNG
+                </button>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+<div id="successPopup" class="success-popup">
+    ✔ Đặt hàng thành công!
+</div>
+
+@* <script>
+    const provinceSelect = document.getElementById("province");
+    const districtSelect = document.getElementById("district");
+    const wardSelect = document.getElementById("ward");
+
+    // Load tỉnh
+    function populateProvinces() {
+        fetch("https://provinces.open-api.vn/api/p/")
+            .then(res => res.json())
+            .then(data => {
+                provinceSelect.innerHTML = '<option value="">Chọn tỉnh/thành phố</option>';
+                data.forEach(p => {
+                    const option = document.createElement("option");
+                    option.value = p.code;
+                    option.textContent = p.name;
+                    provinceSelect.appendChild(option);
+                });
+            });
+    }
+
+    // Load quận
+    function populateDistricts(code) {
+        districtSelect.innerHTML = '<option value="">Chọn quận/huyện</option>';
+        wardSelect.innerHTML = '<option value="">Chọn phường/xã</option>';
+
+        if (!code) return;
+
+        fetch(`https://provinces.open-api.vn/api/p/${code}?depth=2`)
+            .then(res => res.json())
+            .then(data => {
+                data.districts.forEach(d => {
+                    const option = document.createElement("option");
+                    option.value = d.code;
+                    option.textContent = d.name;
+                    districtSelect.appendChild(option);
+                });
+            });
+    }
+
+    // Load phường
+    function populateWards(code) {
+        wardSelect.innerHTML = '<option value="">Chọn phường/xã</option>';
+        if (!code) return;
+
+        fetch(`https://provinces.open-api.vn/api/d/${code}?depth=2`)
+            .then(res => res.json())
+            .then(data => {
+                data.wards.forEach(w => {
+                    const option = document.createElement("option");
+                    option.value = w.code;
+                    option.textContent = w.name;
+                    wardSelect.appendChild(option);
+                });
+            });
+    }
+
+    provinceSelect.addEventListener("change", function() {
+        populateDistricts(this.value);
+    });
+
+    districtSelect.addEventListener("change", function() {
+        populateWards(this.value);
+    });
+
+    populateProvinces();
+    
+        const paymentRadios = document.querySelectorAll('input[name="PaymentMethod"]');
+    const bankOptions = document.getElementById("bankOptions");
+
+    paymentRadios.forEach(radio => {
+        radio.addEventListener("change", function () {
+            if (this.value === "bank") {
+                bankOptions.style.display = "block";
+            } else {
+                bankOptions.style.display = "none";
+            }
+        });
+    });
+    // đang thí nghiệm
+    //             function updateFullAddress() {
+
+    //     const provinceText = provinceSelect.options[provinceSelect.selectedIndex]?.text || "";
+    //     const districtText = districtSelect.options[districtSelect.selectedIndex]?.text || "";
+    //     const wardText = wardSelect.options[wardSelect.selectedIndex]?.text || "";
+
+    //     if (!provinceSelect.value || !districtSelect.value || !wardSelect.value) {
+    //         document.getElementById("selectedAddressText").innerText = "Chưa chọn đầy đủ địa chỉ";
+    //         document.getElementById("mapFrame").src = "";
+    //         return;
+    //     }
+
+    //     const fullAddress = `${wardText}, ${districtText}, ${provinceText}, Vietnam`;
+
+    //     document.getElementById("selectedAddressText").innerText = fullAddress;
+
+    //     const mapUrl = `https:maps.google.com/maps?q=${encodeURIComponent(fullAddress)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+
+    //     document.getElementById("mapFrame").src = mapUrl;
+    // }
+
+    // Bắt sự kiện thay đổi
+    // provinceSelect.addEventListener("change", updateFullAddress);
+    // districtSelect.addEventListener("change", updateFullAddress);
+    // wardSelect.addEventListener("change", updateFullAddress);
+      document.getElementById("checkoutForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        let formData = new FormData(this);
+
+        fetch("/Order/PlaceOrder", {
+            method: "POST",
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+
+            if (data.success) {
+                document.getElementById("successPopup").style.display = "block";
+
+                setTimeout(() => {
+                    window.location.href = "/";
+                }, 1500);
+            }
+            else {
+                alert("Vui lòng nhập đầy đủ thông tin!");
+            }
+
+        })
+        .catch(() => {
+            alert("Có lỗi xảy ra!");
+        });
+    });
+</script> *@
+
+<script>
+    const provinceSelect = document.getElementById("province");
+    const districtSelect = document.getElementById("district");
+    const wardSelect = document.getElementById("ward");
+    const bankOptions = document.getElementById("bankOptions");
+
+    /* ===============================
+       LOAD ADDRESS DATA
+    =============================== */
+
+    function populateProvinces() {
+        fetch("https://provinces.open-api.vn/api/p/")
+            .then(res => res.json())
+            .then(data => {
+                provinceSelect.innerHTML = '<option value="">Chọn tỉnh/thành phố</option>';
+                data.forEach(p => {
+                    const option = document.createElement("option");
+                    option.value = p.code;
+                    option.textContent = p.name;
+                    provinceSelect.appendChild(option);
+                });
+            });
+    }
+
+    function populateDistricts(code) {
+        districtSelect.innerHTML = '<option value="">Chọn quận/huyện</option>';
+        wardSelect.innerHTML = '<option value="">Chọn phường/xã</option>';
+        if (!code) return;
+
+        fetch(`https://provinces.open-api.vn/api/p/${code}?depth=2`)
+            .then(res => res.json())
+            .then(data => {
+                data.districts.forEach(d => {
+                    const option = document.createElement("option");
+                    option.value = d.code;
+                    option.textContent = d.name;
+                    districtSelect.appendChild(option);
+                });
+            });
+    }
+
+    function populateWards(code) {
+        wardSelect.innerHTML = '<option value="">Chọn phường/xã</option>';
+        if (!code) return;
+
+        fetch(`https://provinces.open-api.vn/api/d/${code}?depth=2`)
+            .then(res => res.json())
+            .then(data => {
+                data.wards.forEach(w => {
+                    const option = document.createElement("option");
+                    option.value = w.code;
+                    option.textContent = w.name;
+                    wardSelect.appendChild(option);
+                });
+            });
+    }
+
+    provinceSelect.addEventListener("change", function () {
+        populateDistricts(this.value);
+    });
+
+    districtSelect.addEventListener("change", function () {
+        populateWards(this.value);
+    });
+
+    populateProvinces();
+
+
+    /* ===============================
+       PAYMENT METHOD TOGGLE
+    =============================== */
+
+    const paymentRadios = document.querySelectorAll('input[name="PaymentMethod"]');
+
+    paymentRadios.forEach(radio => {
+        radio.addEventListener("change", function () {
+            bankOptions.style.display = this.value === "bank" ? "block" : "none";
+        });
+    });
+
+
+    /* ===============================
+       SUBMIT ORDER
+    =============================== */
+
+    document.getElementById("checkoutForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        // XÓA LỖI CŨ
+        document.querySelectorAll(".field-error").forEach(e => e.remove());
+
+        let formData = new FormData(this);
+
+        fetch("/Order/PlaceOrder", {
+            method: "POST",
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+
+            if (data.success) {
+
+    const popup = document.getElementById("successPopup");
+    popup.classList.add("show");
+
+    // Sau 1.5s bắt đầu thụt ra
+    setTimeout(() => {
+        popup.classList.remove("show");
+    }, 1500);
+
+    // Redirect sau khi thụt xong
+    setTimeout(() => {
+        window.location.href = "/";
+    }, 2000);
+} else {
+
+                if (data.errors) {
+
+                    Object.keys(data.errors).forEach(key => {
+
+                        const input = document.querySelector(`[name="${key}"]`);
+                        if (!input) return;
+
+                        const error = document.createElement("div");
+                        error.className = "field-error";
+                        error.style.color = "red";
+                        error.style.fontSize = "14px";
+                        error.style.marginTop = "5px";
+                        error.innerText = data.errors[key];
+
+                       input.insertAdjacentElement("afterend", error);
+                    });
+
+                }
+
+            }
+
+        })
+        .catch(() => {
+            alert("Có lỗi xảy ra!");
+        });
+    });
+</script>

@@ -1,0 +1,181 @@
+﻿@model web_fastfood_Snakoo.Models.Combo
+
+@{
+    ViewData["Title"] = "Chi Tiết Combo";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Chi Tiết Combo</h5>
+        <small class="text-muted">Xem đầy đủ thông tin combo</small>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button"
+                class="btn btn-warning btn-sm"
+                onclick="window.location.href='@Url.Action("Edit", "Comboes", new { area = "Admin", id = Model.ComboId })'">
+            <i class="bi bi-pencil me-1"></i> Sửa
+        </button>
+
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm"
+                onclick="window.location.href='@Url.Action("Index", "Comboes", new { area = "Admin" })'">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại
+        </button>
+    </div>
+</div>
+
+<div class="d-flex justify-content-center">
+    <div class="row g-4 w-100" style="max-width:860px">
+    <!-- Ảnh -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-3 text-center">
+                <p class="fw-semibold text-muted small mb-2">Ảnh combo</p>
+                @if (!string.IsNullOrEmpty(Model.Image))
+                {
+                    <img src="/images/combos/@Model.Image"
+                         class="img-fluid rounded"
+                         style="max-height:220px;object-fit:cover;width:100%"
+                         alt="@Model.ComboName"
+                         onerror="this.src='/images/no-image.png'" />
+                }
+                else
+                {
+                    <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                         style="height:180px">
+                        <i class="bi bi-image text-muted fs-1"></i>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông tin -->
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">@Model.ComboName</h5>
+
+                <table class="table table-borderless table-sm">
+                    <tbody>
+                        <tr>
+                            <td class="text-muted ps-0" style="width:140px">Giá bán</td>
+                            <td class="fw-bold text-danger fs-5">@Model.Price.ToString("#,##0")đ</td>
+                        </tr>
+                        @{
+                            var lastHist = Model.ComboPriceHistories?
+                            .OrderByDescending(h => h.ChangedAt)
+                            .FirstOrDefault();
+                        }
+                        @if (lastHist != null)
+                        {
+                            <tr>
+                                <td class="text-muted ps-0">Giá gốc</td>
+                                <td class="text-decoration-line-through text-muted">
+                                    @lastHist.OldPrice.ToString("#,##0")đ
+                                </td>
+                            </tr>
+                        }
+                        <tr>
+                            <td class="text-muted ps-0">Trạng thái</td>
+                            <td>
+                                @if (Model.IsActive)
+                                {
+                                    <span class="badge bg-success">Đang bán</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Ngừng bán</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted ps-0">Đánh giá</td>
+                            <td>
+                                <span class="text-warning">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <i class="bi @(i <= Math.Round(Model.AverageRating) ? "bi-star-fill" : "bi-star")"></i>
+                                    }
+                                </span>
+                                <small class="text-muted ms-1">
+                                    @Model.AverageRating.ToString("0.0") (@Model.ReviewCount lượt)
+                                </small>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted ps-0 align-top">Mô tả</td>
+                            <td>@(string.IsNullOrEmpty(Model.Description) ? "—" : Model.Description)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Món ăn trong combo -->
+                @if (Model.ComboDetails != null && Model.ComboDetails.Any())
+                {
+                    <div class="mt-3">
+                        <p class="fw-semibold mb-2 small text-muted text-uppercase">Món ăn trong combo</p>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tên món</th>
+                                        <th>Số lượng</th>
+                                        <th>Đơn giá</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var detail in Model.ComboDetails)
+                                    {
+                                        <tr>
+                                            <td>@detail.Food?.FoodName</td>
+                                            <td>x@detail.Quantity</td>
+                                            <td>@detail.Food?.Price.ToString("#,##0")đ</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+
+                <!-- Lịch sử giá -->
+                @if (Model.ComboPriceHistories != null && Model.ComboPriceHistories.Any())
+                {
+                    <div class="mt-3">
+                        <p class="fw-semibold mb-2 small text-muted text-uppercase">Lịch sử giá</p>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Giá cũ</th>
+                                        <th>Giá mới</th>
+                                        <th>Thời gian</th>
+                                        <th>Ghi chú</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var h in Model.ComboPriceHistories.OrderByDescending(x => x.ChangedAt))
+                                    {
+                                        <tr>
+                                            <td class="text-decoration-line-through text-muted">
+                                                @h.OldPrice.ToString("#,##0")đ
+                                            </td>
+                                            <td class="fw-semibold text-danger">
+                                                @h.NewPrice.ToString("#,##0")đ
+                                            </td>
+                                            <td>@h.ChangedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>@(h.Note ?? "—")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+</div>

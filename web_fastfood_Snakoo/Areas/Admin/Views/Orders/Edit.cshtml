@@ -1,0 +1,394 @@
+﻿@* @model web_fastfood_Snakoo.Models.Order
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>Order</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="OrderId" />
+            <div class="form-group">
+                <label asp-for="UserId" class="control-label"></label>
+                <select asp-for="UserId" class="form-control" asp-items="ViewBag.UserId"></select>
+                <span asp-validation-for="UserId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="OrderDate" class="control-label"></label>
+                <input asp-for="OrderDate" class="form-control" />
+                <span asp-validation-for="OrderDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="TotalAmount" class="control-label"></label>
+                <input asp-for="TotalAmount" class="form-control" />
+                <span asp-validation-for="TotalAmount" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Status" class="control-label"></label>
+                <input asp-for="Status" class="form-control" />
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+} *@
+@* @model web_fastfood_Snakoo.Models.Order
+
+@{
+    ViewData["Title"] = "Cập Nhật Đơn Hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Cập Nhật Trạng Thái <span class="text-danger">#@Model.OrderId</span></h5>
+        <small class="text-muted">@Model.User?.FullName — @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</small>
+    </div>
+    <button type="button" class="btn btn-outline-secondary btn-sm"
+            onclick="window.location.href='@Url.Action("Index", "Orders", new { area = "Admin" })'">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại
+    </button>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width:480px">
+    <div class="card-body p-4">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input asp-for="OrderId" type="hidden" />
+            <input asp-for="UserId" type="hidden" />
+            <input asp-for="OrderDate" type="hidden" />
+            <input asp-for="TotalAmount" type="hidden" />
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold">Trạng thái đơn hàng</label>
+                <div class="d-flex flex-column gap-2 mt-2">
+                    @{
+                        var statuses = new[]
+                        {
+                                        ("Chua giao", "Chưa giao", "bi-clock",        "#616161", "#f5f5f5"),
+                                        ("Dang giao", "Đang giao", "bi-truck",        "#f57f17", "#fff8e1"),
+                                        ("Da giao",   "Đã giao",   "bi-check-circle", "#2e7d32", "#e8f5e9"),
+                                        };
+                    }
+                    @foreach (var (val, label, icon, color, bg) in statuses)
+                    {
+                        <label class="d-flex align-items-center gap-3 p-3 rounded cursor-pointer"
+                               style="border:2px solid @(Model.Status == val ? color : "#e8ebf4");
+                                          background:@(Model.Status == val ? bg : "#fff");
+                                          cursor:pointer;transition:all .15s">
+                            <input type="radio" name="Status" value="@val"
+                                   @(Model.Status == val ? "checked" : "")
+                                   style="accent-color:@color;width:18px;height:18px" />
+                            <i class="bi @icon" style="color:@color;font-size:18px"></i>
+                            <span class="fw-semibold" style="color:@color">@label</span>
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="Status" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-warning px-4">
+                    <i class="bi bi-save me-1"></i> Lưu thay đổi
+                </button>
+                <button type="button" class="btn btn-outline-secondary px-4"
+                        onclick="window.location.href='@Url.Action("Index", "Orders", new { area = "Admin" })'">
+                    Hủy
+                </button>
+            </div>
+        </form>
+    </div>
+</div> *@
+@* @model web_fastfood_Snakoo.Models.Order
+
+@{
+    ViewData["Title"] = "Cập Nhật Đơn Hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var initials = string.IsNullOrEmpty(Model.User?.FullName) ? "?" :
+        Model.User.FullName.Trim().Split(' ').Last().Substring(0, 1).ToUpper();
+    var colors = new[] { "#e57373", "#64b5f6", "#81c784", "#ffb74d", "#ba68c8", "#4dd0e1" };
+    var avatarColor = colors[Math.Abs((Model.User?.FullName ?? "").GetHashCode()) % colors.Length];
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">
+            Cập Nhật Trạng Thái <span class="text-danger">#@Model.OrderId</span>
+        </h5>
+        <small class="text-muted">@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</small>
+    </div>
+    <button type="button" class="btn btn-outline-secondary btn-sm"
+            onclick="window.location.href='/Admin/Orders'">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại
+    </button>
+</div>
+
+<div class="row g-4" style="max-width:700px">
+
+    <!-- Thông tin khách hàng -->
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <p class="text-muted small text-uppercase fw-semibold mb-3">Thông tin đơn</p>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    @if (!string.IsNullOrEmpty(Model.User?.Avatar))
+                    {
+                        <img src="/images/avatars/@Model.User.Avatar"
+                             class="rounded-circle flex-shrink-0"
+                             width="48" height="48" style="object-fit:cover"
+                             onerror="this.style.display='none'" />
+                    }
+                    else
+                    {
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0"
+                             style="width:48px;height:48px;background:@avatarColor;font-size:18px">
+                            @initials
+                        </div>
+                    }
+                    <div>
+                        <div class="fw-semibold">@Model.User?.FullName</div>
+                        <small class="text-muted">@Model.User?.Email</small>
+                    </div>
+                </div>
+                <table class="table table-borderless table-sm mb-0">
+                    <tr>
+                        <td class="text-muted ps-0">Ngày đặt</td>
+                        <td>@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted ps-0">Số món</td>
+                        <td>@(Model.OrderDetails?.Count ?? 0) món</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted ps-0">Tổng tiền</td>
+                        <td class="fw-bold text-danger">@Model.TotalAmount.ToString("#,##0")đ</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form đổi trạng thái -->
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <p class="text-muted small text-uppercase fw-semibold mb-3">Chọn trạng thái mới</p>
+
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input asp-for="OrderId" type="hidden" />
+                    <input asp-for="UserId" type="hidden" />
+                    <input asp-for="OrderDate" type="hidden" />
+                    <input asp-for="TotalAmount" type="hidden" />
+
+                    <div class="d-flex flex-column gap-2 mb-4">
+                        @{
+                            var statuses = new[]
+                            {
+                                                ("Chua giao", "Chưa giao", "bi-clock",        "#616161", "#f5f5f5"),
+                                                ("Dang giao", "Đang giao", "bi-truck",        "#f57f17", "#fff8e1"),
+                                                ("Da giao",   "Đã giao",   "bi-check-circle", "#2e7d32", "#e8f5e9"),
+                                                };
+                        }
+                        @foreach (var (val, label, icon, color, bg) in statuses)
+                        {
+                            var isSelected = Model.Status == val;
+                            <label class="d-flex align-items-center gap-3 p-3 rounded"
+                                   style="border:2px solid @(isSelected? color : "#e8ebf4");
+                                              background:@(isSelected? bg : "#fff");
+                                              cursor:pointer;transition:all .15s">
+                                <input type="radio" name="Status" value="@val"
+                                       @(isSelected ? "checked" : "")
+                                       style="accent-color:@color;width:18px;height:18px" />
+                                <i class="bi @icon" style="color:@color;font-size:20px"></i>
+                                <span class="fw-semibold" style="color:@color">@label</span>
+                            </label>
+                        }
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning px-4">
+                            <i class="bi bi-save me-1"></i> Lưu thay đổi
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary px-4"
+                                onclick="window.location.href='/Admin/Orders'">
+                            Hủy
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div> *@
+@model web_fastfood_Snakoo.Models.Order
+
+@{
+    ViewData["Title"] = "Cập Nhật Đơn Hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var initials = string.IsNullOrEmpty(Model.User?.FullName) ? "?" :
+        Model.User.FullName.Trim().Split(' ').Last().Substring(0, 1).ToUpper();
+    var colors = new[] { "#e57373", "#64b5f6", "#81c784", "#ffb74d", "#ba68c8", "#4dd0e1" };
+    var avatarColor = colors[Math.Abs((Model.User?.FullName ?? "").GetHashCode()) % colors.Length];
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">
+            Cập Nhật Trạng Thái <span class="text-danger">#@Model.OrderId</span>
+        </h5>
+        <small class="text-muted">@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</small>
+    </div>
+    <button type="button" class="btn btn-outline-secondary btn-sm"
+            onclick="window.location.href='/admin/orders'">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại
+    </button>
+</div>
+
+<div class="row g-4 mx-auto" style="max-width:700px">
+
+    <!-- Thông tin khách hàng -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <p class="text-muted small text-uppercase fw-semibold mb-3">Thông tin đơn</p>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    @if (!string.IsNullOrEmpty(Model.User?.Avatar))
+                    {
+                        <img src="/images/avatars/@Model.User.Avatar"
+                             class="rounded-circle flex-shrink-0"
+                             width="48" height="48" style="object-fit:cover"
+                             onerror="this.style.display='none'" />
+                    }
+                    else
+                    {
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0"
+                             style="width:48px;height:48px;background:@avatarColor;font-size:18px">
+                            @initials
+                        </div>
+                    }
+                    <div class="overflow-hidden">
+                        <div class="fw-semibold text-truncate">
+                            @Model.User?.FullName
+                        </div>
+                        <small class="text-muted text-truncate d-block">
+                            @Model.User?.Email
+                        </small>
+                    </div>
+                </div>
+                <table class="table table-borderless table-sm mb-0">
+                    <tr>
+                        <td class="text-muted ps-0">Ngày đặt</td>
+                        <td>@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted ps-0">Số món</td>
+                        <td>@(Model.OrderDetails?.Count ?? 0) món</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted ps-0">Tổng tiền</td>
+                        <td class="fw-bold text-danger">@Model.TotalAmount.ToString("#,##0")đ</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form đổi trạng thái -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <p class="text-muted small text-uppercase fw-semibold mb-3">Chọn trạng thái mới</p>
+
+                <!-- POST đến đúng route /admin/orders/edit/{id} -->
+                @* <form method="post" action="/admin/orders/edit/@Model.OrderId">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="OrderId" value="@Model.OrderId" />
+                    <input type="hidden" name="UserId" value="@Model.UserId" />
+                    <input type="hidden" name="OrderDate" value="@Model.OrderDate.ToString("o")" />
+                    <input type="hidden" name="TotalAmount" value="@Model.TotalAmount" />
+
+                    <div class="d-flex flex-column gap-2 mb-4">
+                        @{
+                            var statuses = new[]
+                            {
+                                                ("Chua giao", "Chưa giao", "bi-clock",        "#616161", "#f5f5f5"),
+                                                ("Dang giao", "Đang giao", "bi-truck",        "#f57f17", "#fff8e1"),
+                                                ("Da giao",   "Đã giao",   "bi-check-circle", "#2e7d32", "#e8f5e9"),
+                                                };
+                        }
+                        @foreach (var (val, label, icon, color, bg) in statuses)
+                        {
+                            var isSelected = Model.Status == val;
+                            <label class="d-flex align-items-center gap-3 p-3 rounded"
+                                   style="border:2px solid @(isSelected? color : "#e8ebf4");
+                                              background:@(isSelected? bg : "#fff");
+                                              cursor:pointer;transition:all .15s">
+                                <input type="radio" name="Status" value="@val"
+                                       @(isSelected ? "checked" : "")
+                                       style="accent-color:@color;width:18px;height:18px" />
+                                <i class="bi @icon" style="color:@color;font-size:20px"></i>
+                                <span class="fw-semibold" style="color:@color">@label</span>
+                            </label>
+                        }
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning px-4">
+                            <i class="bi bi-save me-1"></i> Lưu thay đổi
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary px-4"
+                                onclick="window.location.href='/admin/orders'">
+                            Hủy
+                        </button>
+                    </div>
+                </form> *@
+                <form method="post" action="/admin/orders/edit/@Model.OrderId">
+                    @Html.AntiForgeryToken()
+
+                    @{
+                        var statuses = new List<string> { "Chua giao", "Dang giao", "Da giao" };
+                    }
+
+                    @foreach (var status in statuses)
+                    {
+                        var isSelected = Model.Status == status;
+                        string label = status == "Chua giao" ? "Chưa giao" :
+                        status == "Dang giao" ? "Đang giao" :
+                        "Đã giao";
+
+                        <label class="d-flex align-items-center gap-3 p-3 rounded border mb-2"
+                               style="cursor:pointer;">
+                            <input type="radio"
+                                   name="Status"
+                                   value="@status"
+                                   @(isSelected ? "checked" : "") />
+
+                            <span class="fw-semibold ms-2">@label</span>
+                        </label>
+                    }
+
+                    <button type="submit" class="btn btn-warning">
+                        Lưu thay đổi
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

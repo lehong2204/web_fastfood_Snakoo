@@ -1,0 +1,831 @@
+﻿@* @model List<web_fastfood_Snakoo.Models.CartItemVM>
+
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    decimal total = Model.Sum(x => x.Price * x.Quantity);
+}
+
+<style>
+    .cart-container {
+        max-width: 1100px;
+        margin: 40px auto;
+    }
+
+    .cart-title {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 25px;
+    }
+
+    .cart-table {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        overflow: hidden;
+    }
+
+        .cart-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+    .cart-img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+
+    .quantity-box {
+        width: 60px;
+        text-align: center;
+    }
+
+    .total-box {
+        background: #fff;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+
+    .checkout-btn {
+        background: #ff4d4d;
+        color: white;
+        font-weight: 600;
+        border-radius: 8px;
+    }
+
+        .checkout-btn:hover {
+            background: #e60000;
+            color: white;
+        }
+</style>
+
+<div class="cart-container">
+
+    <div class="cart-title">🛒 Giỏ hàng của bạn</div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning">
+            Giỏ hàng đang trống!
+        </div>
+    }
+    else
+    {
+        <div class="cart-table p-3">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Hình</th>
+                        <th>Sản phẩm</th>
+                        <th>Loại</th>
+                        <th>Giá</th>
+                        <th>Số lượng</th>
+                        <th>Tạm tính</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <img src="@item.Image" class="cart-img" />
+                            </td>
+                            <td>@item.Name</td>
+                            <td>
+                                @if (item.Type == "Food")
+                                {
+                                    <span class="badge bg-primary">Food</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Combo</span>
+                                }
+                            </td>
+                            <td>@item.Price.ToString("N0") đ</td>
+                            <td>@item.Quantity</td>
+                            <td>@( (item.Price * item.Quantity).ToString("N0") ) đ</td>
+                            <td>
+                                <a asp-action="Remove"
+                                   asp-route-id="@item.Id"
+                                   asp-route-type="@item.Type"
+                                   class="btn btn-sm btn-danger">
+                                    Xóa
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="total-box mt-4 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                Tổng tiền:
+                <span class="text-danger fw-bold">
+                    @total.ToString("N0") đ
+                </span>
+            </h5>
+
+            <a href="#" class="btn checkout-btn px-4 py-2">
+                Thanh toán
+            </a>
+        </div>
+    }
+
+</div> *@
+@* @model List<web_fastfood_Snakoo.Models.CartItemVM>
+
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    decimal total = Model.Sum(x => x.Price * x.Quantity);
+}
+
+<style>
+    .cart-wrapper {
+        max-width: 1200px;
+        margin: 40px auto;
+    }
+
+    .cart-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        padding: 25px;
+    }
+
+    .cart-img {
+        width: 90px;
+        height: 90px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+
+    .cart-title {
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .summary-box {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        padding: 25px;
+        position: sticky;
+        top: 100px;
+    }
+
+    .checkout-btn {
+        background: #ff5722;
+        color: white;
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 12px;
+    }
+
+        .checkout-btn:hover {
+            background: #e64a19;
+            color: white;
+        }
+
+    .remove-btn {
+        font-size: 14px;
+    }
+</style>
+
+<div class="cart-wrapper">
+
+    <div class="cart-title">Giỏ hàng của bạn</div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning">
+            Giỏ hàng đang trống!
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            <!-- LEFT: CART ITEMS -->
+            <div class="col-lg-8">
+
+                <div class="cart-card">
+
+                    @foreach (var item in Model)
+                    {
+                        <div class="row align-items-center mb-4 border-bottom pb-3">
+
+                            <div class="col-md-2">
+                                <img src="@item.Image" class="cart-img" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <h6 class="fw-bold mb-1">@item.Name</h6>
+
+                                @if (item.Type == "Food")
+                                {
+                                    <span class="badge bg-primary">Food</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Combo</span>
+                                }
+                            </div>
+
+                            <div class="col-md-2 text-muted">
+                                @item.Price.ToString("N0") đ
+                            </div>
+
+                            <div class="col-md-2">
+                                <span class="fw-semibold">
+                                    x @item.Quantity
+                                </span>
+                            </div>
+
+                            <div class="col-md-1 fw-bold text-danger">
+                                @( (item.Price * item.Quantity).ToString("N0") ) đ
+                            </div>
+
+                            <div class="col-md-1 text-end">
+                                <a asp-action="Remove"
+                                   asp-route-id="@item.Id"
+                                   asp-route-type="@item.Type"
+                                   class="btn btn-sm btn-outline-danger remove-btn">
+                                    ✕
+                                </a>
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+            </div>
+
+
+            <!-- RIGHT: SUMMARY -->
+            <div class="col-lg-4">
+
+                <div class="summary-box">
+
+                    <h5 class="fw-bold mb-4">Tổng cộng giỏ hàng</h5>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Tạm tính</span>
+                        <span>@total.ToString("N0") đ</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3 text-muted">
+                        <span>Phí giao hàng</span>
+                        <span>--</span>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between mb-4">
+                        <strong>Tổng</strong>
+                        <strong class="text-danger fs-5">
+                            @total.ToString("N0") đ
+                        </strong>
+                    </div>
+
+                    <a href="#" class="btn checkout-btn w-100">
+                        TIẾN HÀNH THANH TOÁN
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div> *@
+
+@* @model List<web_fastfood_Snakoo.Models.CartItemVM>
+
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    decimal total = Model.Sum(x => x.Price * x.Quantity);
+}
+
+<style>
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .quantity-control button {
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: #f1f1f1;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .quantity-control input {
+            width: 45px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+    .continue-btn {
+        border: 2px solid #dc3545;
+        color: #dc3545;
+        font-weight: 600;
+        border-radius: 8px;
+    }
+
+        .continue-btn:hover {
+            background: #dc3545;
+            color: white;
+        }
+</style>
+
+<div class="cart-wrapper">
+
+    <h3 class="mb-4">🛒 Giỏ hàng của bạn</h3>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning">
+            Giỏ hàng đang trống!
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            <!-- LEFT -->
+            <div class="col-lg-8">
+
+                <div class="cart-card">
+
+                    @foreach (var item in Model)
+                    {
+                        <form asp-action="UpdateQuantity" method="post">
+
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <input type="hidden" name="type" value="@item.Type" />
+
+                            <div class="row align-items-center mb-4 border-bottom pb-3">
+
+                                <div class="col-md-2">
+                                    <img src="@item.Image" class="cart-img" />
+                                </div>
+
+                                <div class="col-md-4">
+                                    <h6 class="fw-bold">@item.Name</h6>
+                                </div>
+
+                                <div class="col-md-2">
+                                    @item.Price.ToString("N0") đ
+                                </div>
+
+                                <div class="col-md-2">
+
+                                    <div class="quantity-control">
+
+                                        <button type="button"
+                                                onclick="changeQuantity(this, -1)">
+                                            -
+                                        </button>
+
+                                        <input type="number"
+                                               name="quantity"
+                                               value="@item.Quantity"
+                                               min="1"
+                                               onchange="this.form.submit()" />
+
+                                        <button type="button"
+                                                onclick="changeQuantity(this, 1)">
+                                            +
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="col-md-1 fw-bold text-danger">
+                                    @( (item.Price * item.Quantity).ToString("N0") ) đ
+                                </div>
+
+                                <div class="col-md-1 text-end">
+                                    <a asp-action="Remove"
+                                       asp-route-id="@item.Id"
+                                       asp-route-type="@item.Type"
+                                       class="btn btn-sm btn-outline-danger">
+                                        ✕
+                                    </a>
+                                </div>
+
+                            </div>
+
+                        </form>
+                    }
+
+                    <!-- Continue + Update -->
+                    <div class="d-flex justify-content-between mt-4">
+
+                        <a asp-controller="Home"
+                           asp-action="Index"
+                           class="btn continue-btn px-4">
+                            ← Tiếp tục xem sản phẩm
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- RIGHT SUMMARY -->
+            <div class="col-lg-4">
+                <div class="summary-box">
+
+                    <h5 class="fw-bold mb-4">Tổng cộng giỏ hàng</h5>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Tạm tính</span>
+                        <span>@total.ToString("N0") đ</span>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between mb-4">
+                        <strong>Tổng</strong>
+                        <strong class="text-danger fs-5">
+                            @total.ToString("N0") đ
+                        </strong>
+                    </div>
+
+                    <a href="#" class="btn checkout-btn w-100">
+                        TIẾN HÀNH THANH TOÁN
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    }
+
+</div>
+
+<script>
+    function changeQuantity(button, amount) {
+
+        let input = button.parentElement.querySelector("input");
+        let current = parseInt(input.value);
+
+        current += amount;
+
+        if (current < 1) current = 1;
+
+        input.value = current;
+
+        input.form.submit();
+    }
+</script> *@
+
+
+@model List<web_fastfood_Snakoo.Models.CartItemVM>
+
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    decimal total = Model.Sum(x => x.Price * x.Quantity);
+}
+
+<style>
+    .cart-wrapper {
+        max-width: 1200px;
+        margin: 40px auto;
+    }
+
+    .cart-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        padding: 25px;
+    }
+
+    .cart-img {
+        width: 90px;
+        height: 90px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+
+    .cart-title {
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .summary-box {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        padding: 25px;
+        position: sticky;
+        top: 100px;
+    }
+
+    .checkout-btn {
+        background: #ff5722;
+        color: white;
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 12px;
+    }
+
+        .checkout-btn:hover {
+            background: #e64a19;
+            color: white;
+        }
+
+    /* ===== Quantity ===== */
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        width: 115px;
+    }
+
+        .quantity-control button {
+            width: 26px;
+            height: 26px;
+            border: none;
+            background: #f3f3f3;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .quantity-control input {
+            width: 42px;
+            height: 26px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+    .price-col {
+        padding-right: 25px;
+    }
+
+    .item-total {
+        white-space: nowrap;
+        font-size: 17px;
+        padding-right: 20px;
+    }
+
+    .cart-card .row {
+        display: flex;
+        align-items: center;
+    }
+        /* Thu gọn khoảng cách giữa tên và giá */
+        .cart-card .row > div {
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+
+    /* Giảm margin tên */
+    .cart-card h6 {
+        margin-bottom: 3px;
+    }
+
+    .col-md-2.text-muted {
+        padding-right: 25px;
+    }
+
+    /* ===== Nút xóa ===== */
+    .remove-btn {
+        font-size: 13px;
+        padding: 4px 7px;
+        border-radius: 6px;
+        margin-right: 10px; /* tạo khoảng cách với ảnh */
+    }
+
+    .continue-btn {
+        border: none; /* bỏ viền */
+        background: transparent; /* bỏ nền */
+        color: #ff5722;
+        font-size: 14px; /* chữ nhỏ lại */
+        font-weight: 500;
+        padding: 0;
+        opacity: 0.7; /* mờ nhẹ */
+        transition: all 0.2s ease;
+    }
+
+        .continue-btn:hover {
+            background: transparent;
+            color: #ff5722;
+            font-weight: 700; /* đậm hơn khi hover */
+            opacity: 1; /* hết mờ */
+        }
+
+    .item-type {
+        font-size: 14px;
+        color: #666;
+    }
+    /* ===== Voucher ===== */
+    .voucher-box {
+        border-top: 1px solid #eee;
+        padding-top: 20px;
+    }
+
+    .voucher-title {
+        font-weight: 600;
+        font-size: 15px;
+    }
+
+    .voucher-input {
+        border-radius: 6px;
+        height: 42px;
+    }
+
+    .voucher-btn {
+        background: #f3f3f3;
+        border: none;
+        border-radius: 6px;
+        height: 42px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+        .voucher-btn:hover {
+            background: #e0e0e0;
+        }
+</style>
+
+<div class="cart-wrapper">
+
+    <div class="cart-title">Giỏ hàng của bạn</div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning">
+            Giỏ hàng đang trống!
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            <!-- LEFT -->
+            <div class="col-lg-8">
+
+                <div class="cart-card">
+
+                    @foreach (var item in Model)
+                    {
+                        <div class="row align-items-center mb-4 border-bottom pb-3">
+
+                            <!-- Xóa (đưa lên trước ảnh) -->
+                            <div class="col-md-1 text-center">
+                                <a asp-action="Remove"
+                                   asp-route-id="@item.Id"
+                                   asp-route-type="@item.Type"
+                                   class="btn btn-sm btn-outline-danger remove-btn">
+                                    ✕
+                                </a>
+                            </div>
+
+                            <!-- Ảnh -->
+                            <div class="col-md-2">
+                                <img src="@(item.Type == "Food"
+                                                 ? "/images/foods/" + item.Image
+                                                 : "/images/combos/" + item.Image)"
+                             class="cart-img" />
+                            </div>
+
+                            <!-- Tên -->
+                            <div class="col-md-3">
+                                <h6 class="fw-bold mb-1">@item.Name</h6>
+                                <div class="item-type">
+                                    Loại: @item.Type
+                                </div>
+                            </div>
+
+                            <!-- Giá -->
+                            <div class="col-md-2 text-muted price-col ps-0">
+                                @item.Price.ToString("N0") đ
+                            </div>
+
+                            <!-- Số lượng -->
+                            <div class="col-md-2 ps-1">
+                                <form asp-controller="Cart"
+                                      asp-action="UpdateQuantity"
+                                      method="post"
+                                      class="quantity-control">
+
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="hidden" name="type" value="@item.Type" />
+
+                                    <button type="button" onclick="changeQuantity(this,-1)">-</button>
+
+                                    <input type="number"
+                                           name="quantity"
+                                           value="@item.Quantity"
+                                           min="1"
+                                           onchange="this.form.submit()" />
+
+                                    <button type="button" onclick="changeQuantity(this,1)">+</button>
+                                </form>
+                            </div>
+
+                            <!-- Thành tiền -->
+                            <div class="col-md-2 fw-bold text-danger item-total text-end">
+                                @( (item.Price * item.Quantity).ToString("N0") ) đ
+                            </div>
+
+                        </div>
+                    }
+
+                    <div class="mt-4">
+                        <a asp-controller="Home"
+                           asp-action="Index"
+                           class="btn continue-btn px-4">
+                            ← Tiếp tục xem sản phẩm
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- RIGHT -->
+            <div class="col-lg-4">
+                <div class="summary-box">
+
+                    <h5 class="fw-bold mb-4">Tổng cộng giỏ hàng</h5>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Tạm tính</span>
+                        <span>@total.ToString("N0") đ</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3 text-muted">
+                        <span>Phí giao hàng</span>
+                        <span>--</span>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between mb-4">
+                        <strong>Tổng</strong>
+                        <strong class="text-danger fs-5">
+                            @total.ToString("N0") đ
+                        </strong>
+                    </div>
+
+                    <a asp-controller="Order"
+                       asp-action="Checkout"
+                       class="btn checkout-btn w-100">
+                        TIẾN HÀNH THANH TOÁN
+                    </a>
+                    <!-- Mã ưu đãi -->
+                    <div class="voucher-box mt-4">
+
+                        <div class="voucher-title mb-3">
+                            <i class="bi bi-tag"></i> Mã ưu đãi
+                        </div>
+
+                        <input type="text"
+                               class="form-control voucher-input mb-3"
+                               placeholder="Mã ưu đãi" />
+
+                        <button class="btn voucher-btn w-100">
+                            Áp dụng
+                        </button>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    }
+</div>
+
+<script>
+    function changeQuantity(button, amount) {
+
+        const form = button.closest("form");
+        const input = form.querySelector("input[name='quantity']");
+
+        let current = parseInt(input.value) || 1;
+
+        current += amount;
+
+        if (current < 1) current = 1;
+
+        input.value = current;
+
+        form.submit();
+    }
+</script>

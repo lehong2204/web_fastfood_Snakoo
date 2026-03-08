@@ -1,0 +1,180 @@
+﻿@model web_fastfood_Snakoo.Models.User
+
+@{
+    ViewData["Title"] = "Chi Tiết Tài Khoản";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var initials = string.IsNullOrEmpty(Model.FullName) ? "?" :
+        Model.FullName.Trim().Split(' ').Last().Substring(0, 1).ToUpper();
+    var colors = new[] { "#e57373", "#64b5f6", "#81c784", "#ffb74d", "#ba68c8", "#4dd0e1" };
+    var avatarColor = colors[Math.Abs((Model.FullName ?? "").GetHashCode()) % colors.Length];
+    var isAdmin = Model.Role?.RoleName == "Admin";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Chi Tiết Tài Khoản</h5>
+        <small class="text-muted">Xem đầy đủ thông tin người dùng</small>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-warning btn-sm"
+                onclick="window.location.href='/admin/users/edit/@Model.UserId'">
+            <i class="bi bi-pencil me-1"></i> Sửa
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm"
+                onclick="window.location.href='/admin/users'">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại
+        </button>
+    </div>
+</div>
+
+<div class="d-flex justify-content-center">
+    <div class="row g-4 w-100" style="max-width:1000px">
+
+    <!-- CỘT AVATAR + THỐNG KÊ -->
+        <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body py-4">
+                @if (!string.IsNullOrEmpty(Model.Avatar))
+                {
+                    <img src="/images/avatars/@Model.Avatar"
+                         class="rounded-circle mx-auto d-block mb-3"
+                         width="90" height="90" style="object-fit:cover"
+                         onerror="this.style.display='none'" />
+                }
+                else
+                {
+                    <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center text-white fw-bold"
+                         style="width:90px;height:90px;background:@avatarColor;font-size:30px">
+                        @initials
+                    </div>
+                }
+                <p class="fw-bold mb-0">@Model.FullName</p>
+                <small class="text-muted">@Model.Email</small>
+
+                <div class="mt-3">
+                    @if (Model.IsActive)
+                    {
+                        <span class="badge bg-success px-3 py-1">Hoạt động</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary px-3 py-1">Bị khóa</span>
+                    }
+                </div>
+
+                <div class="mt-2">
+                    <span class="badge rounded-pill px-3 py-1"
+                          style="@(isAdmin ? "background:#fff3e0;color:#e65100" : "background:#e3f2fd;color:#1565c0")">
+                        @(Model.Role?.RoleName ?? "—")
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thống kê đơn hàng -->
+        <div class="card border-0 shadow-sm mt-3">
+            <div class="card-body text-center">
+                <p class="text-muted small mb-1 text-uppercase fw-semibold">Đơn hàng</p>
+                <h3 class="fw-bold text-danger mb-0">@(Model.Orders?.Count ?? 0)</h3>
+                <small class="text-muted">tổng đơn</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- CỘT THÔNG TIN -->
+        <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h6 class="fw-bold text-muted text-uppercase mb-3">Thông tin cá nhân</h6>
+                <table class="table table-borderless table-sm">
+                    <tbody>
+                        <tr>
+                            <td class="text-muted" style="width:140px">Họ tên</td>
+                            <td class="fw-semibold">@Model.FullName</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Email</td>
+                            <td>@Model.Email</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Số điện thoại</td>
+                            <td>@(string.IsNullOrEmpty(Model.Phone) ? "—" : Model.Phone)</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Địa chỉ</td>
+                            <td>@(string.IsNullOrEmpty(Model.Address) ? "—" : Model.Address)</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Vai trò</td>
+                            <td>
+                                <span class="badge rounded-pill px-3"
+                                      style="@(isAdmin ? "background:#fff3e0;color:#e65100" : "background:#e3f2fd;color:#1565c0")">
+                                    @(Model.Role?.RoleName ?? "—")
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Trạng thái</td>
+                            <td>
+                                @if (Model.IsActive)
+                                {
+                                    <span class="badge bg-success">Hoạt động</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Bị khóa</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Ngày tạo</td>
+                            <td>@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                        @if (!string.IsNullOrEmpty(Model.GoogleId))
+                        {
+                            <tr>
+                                <td class="text-muted">Google ID</td>
+                                <td><small class="text-muted">@Model.GoogleId</small></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <!-- Đơn hàng gần đây -->
+                @if (Model.Orders != null && Model.Orders.Any())
+                {
+                    <hr />
+                    <h6 class="fw-bold text-muted text-uppercase mb-3">Đơn hàng gần đây</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-end">Tổng tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in Model.Orders.OrderByDescending(o => o.OrderId).Take(5))
+                                {
+                                    <tr>
+                                        <td>#@order.OrderId</td>
+                                        <td>@order.OrderDate.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            <span class="badge bg-secondary small">@order.Status</span>
+                                        </td>
+                                        <td class="text-end fw-semibold text-danger">
+                                            @order.TotalAmount.ToString("#,##0")đ
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+</div>

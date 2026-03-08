@@ -1,0 +1,102 @@
+﻿    @{
+        ViewData["Title"] = "Đăng nhập";
+        Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    }
+
+    <h4 class="text-center fw-semibold mb-4">Đăng nhập</h4>
+
+    <form method="post">
+
+        <!-- EMAIL -->
+        <div class="mb-3">
+            <label class="form-label">
+                Email / Số điện thoại <span class="text-danger">*</span>
+            </label>
+            <input name="email"
+                   class="form-control"
+                   placeholder="Email / Số điện thoại"
+                   required />
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="mb-3">
+            <label class="form-label fw-medium">
+                Mật khẩu <span class="text-danger">*</span>
+            </label>
+
+            <div class="input-group">
+                <input id="password"
+                       name="password"
+                       type="password"
+                       class="form-control"
+                       placeholder="Mật khẩu"
+                       required />
+
+                <!-- ICON EYE CENTER -->
+                <span class="input-group-text bg-white"
+                      style="cursor:pointer"
+                      id="togglePassword">
+                    <i class="bi bi-eye-slash"></i>
+                </span>
+            </div>
+        </div>
+
+
+        <!-- QUÊN MK -->
+        <div class="text-end mb-3">
+            <a href="#" class="text-decoration-none small">Quên mật khẩu?</a>
+        </div>
+
+        <!-- ERROR -->
+        @if (ViewBag.Error != null)
+        {
+            <div class="text-danger text-center mb-3">
+                @ViewBag.Error
+            </div>
+        }
+
+        <!-- BUTTON -->
+        <button type="submit" class="btn btn-main w-100 mb-3">
+            Đăng nhập
+        </button>
+    </form>
+
+    <!-- SOCIAL -->
+<!-- SOCIAL -->
+<div class="text-center text-muted mb-2">Hoặc đăng nhập với</div>
+<div class="d-flex justify-content-center gap-4 mb-4">
+    <!-- GOOGLE -->
+    <a href="/Account/GoogleLogin" class="social-icon text-danger fs-2">
+        <i class="bi bi-google"></i>
+    </a>
+    <!-- FACEBOOK (sau này làm nếu cần) -->
+    <div class="social-icon text-primary fs-2">
+        <i class="bi bi-facebook"></i>
+    </div>
+</div>
+
+    <!-- REGISTER -->
+    <div class="text-center">
+        Quý khách chưa có tài khoản?
+        <a asp-controller="Account"
+           asp-action="Register"
+           class="fw-semibold text-danger text-decoration-none">
+            Đăng ký
+        </a>
+    </div>
+
+    <!-- JS TOGGLE PASSWORD -->
+    <script>
+        const togglePassword = document.getElementById("togglePassword");
+        const passwordInput = document.getElementById("password");
+        const icon = togglePassword.querySelector("i");
+
+        togglePassword.addEventListener("click", function () {
+            const isPassword = passwordInput.type === "password";
+            passwordInput.type = isPassword ? "text" : "password";
+
+            icon.classList.toggle("bi-eye");
+            icon.classList.toggle("bi-eye-slash");
+        });
+    </script>
+

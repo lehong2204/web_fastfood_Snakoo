@@ -1,0 +1,491 @@
+﻿@* @model web_fastfood_Snakoo.Models.Food
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>Food</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="FoodName" class="control-label"></label>
+                <input asp-for="FoodName" class="form-control" />
+                <span asp-validation-for="FoodName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Price" class="control-label"></label>
+                <input asp-for="Price" class="form-control" />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Description" class="control-label"></label>
+                <input asp-for="Description" class="form-control" />
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Image" class="control-label"></label>
+                <input asp-for="Image" class="form-control" />
+                <span asp-validation-for="Image" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CategoryId" class="control-label"></label>
+                <select asp-for="CategoryId" class ="form-control" asp-items="ViewBag.CategoryId"></select>
+            </div>
+            <div class="form-group">
+                <label asp-for="AverageRating" class="control-label"></label>
+                <input asp-for="AverageRating" class="form-control" />
+                <span asp-validation-for="AverageRating" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ReviewCount" class="control-label"></label>
+                <input asp-for="ReviewCount" class="form-control" />
+                <span asp-validation-for="ReviewCount" class="text-danger"></span>
+            </div>
+            <div class="form-group form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="IsActive" /> @Html.DisplayNameFor(model => model.IsActive)
+                </label>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {1
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+} *@
+@* @model web_fastfood_Snakoo.Models.Food
+
+@{
+    ViewData["Title"] = "Thêm Món Ăn";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Thêm Món Ăn Mới</h4>
+        <p class="text-muted small mb-0">Điền đầy đủ thông tin để thêm món ăn</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Foods" asp-action="Index"
+       class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width:680px">
+    <div class="card-body p-4">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Tên món ăn <span class="text-danger">*</span></label>
+                <input asp-for="FoodName" class="form-control" placeholder="VD: Burger Phô Mai" />
+                <span asp-validation-for="FoodName" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Mô tả</label>
+                <textarea asp-for="Description" class="form-control" rows="3"
+                          placeholder="Mô tả ngắn về món ăn..."></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">URL Hình ảnh</label>
+                <input asp-for="Image" class="form-control" placeholder="/images/foods/ten-mon.jpg" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Danh mục <span class="text-danger">*</span></label>
+                <select asp-for="CategoryId" asp-items="ViewBag.CategoryId" class="form-select">
+                    <option value="">-- Chọn danh mục --</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Giá bán (VNĐ) <span class="text-danger">*</span></label>
+                <input asp-for="Price" class="form-control" placeholder="VD: 50000" />
+                <span asp-validation-for="Price" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <div class="form-check form-switch">
+                    <input asp-for="IsActive" class="form-check-input" type="checkbox"
+                           style="width:2.5em;height:1.25em" checked />
+                    <label asp-for="IsActive" class="form-check-label ms-2">Đang bán</label>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger px-4">
+                    <i class="bi bi-plus-lg me-1"></i> Thêm Món Ăn
+                </button>
+                <a asp-area="Admin" asp-controller="Foods" asp-action="Index"
+                   class="btn btn-outline-secondary px-4">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+} *@
+@* @model web_fastfood_Snakoo.Models.Food
+
+@{
+    ViewData["Title"] = "Thêm Món Ăn";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Thêm Món Ăn Mới</h5>
+        <small class="text-muted">Điền đầy đủ thông tin để thêm món ăn</small>
+    </div>
+    <button type="button" onclick="window.history.back()" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại
+    </button>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width:720px">
+    <div class="card-body p-4">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <!-- Tên món ăn -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Tên món ăn <span class="text-danger">*</span></label>
+                <input asp-for="FoodName" class="form-control" placeholder="VD: Burger Phô Mai" />
+                <span asp-validation-for="FoodName" class="text-danger small"></span>
+            </div>
+
+            <!-- Mô tả -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Mô tả</label>
+                <textarea asp-for="Description" class="form-control" rows="3"
+                          placeholder="Mô tả ngắn về món ăn..."></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <!-- Danh mục -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Danh mục <span class="text-danger">*</span></label>
+                <select asp-for="CategoryId" class="form-select">
+                    <option value="">-- Chọn danh mục --</option>
+                    @{
+                        var catList = ViewBag.CategoriesList as Microsoft.AspNetCore.Mvc.Rendering.SelectList;
+                        if (catList != null)
+                        {
+                            foreach (var cat in catList)
+                            {
+                                <option value="@cat.Value">@cat.Text</option>
+                            }
+                        }
+                    }
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+            </div>
+
+            <!-- Giá gốc & Giá mới -->
+            <div class="row g-3 mb-3">
+                <div class="col-6">
+                    <label class="form-label fw-semibold">Giá gốc (VNĐ)</label>
+                    <input type="number" name="OldPrice" class="form-control" placeholder="VD: 60000" min="0" />
+                    <small class="text-muted">Để trống nếu không có giá cũ</small>
+                </div>
+                <div class="col-6">
+                    <label class="form-label fw-semibold">Giá bán hiện tại (VNĐ) <span class="text-danger">*</span></label>
+                    <input asp-for="Price" class="form-control" placeholder="VD: 50000" />
+                    <span asp-validation-for="Price" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <!-- Ảnh chính -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Ảnh chính</label>
+                <input type="file" name="mainImage" accept="image/*" class="form-control"
+                       onchange="previewMain(this)" />
+                <div id="previewMainBox" class="mt-2 d-none">
+                    <img id="previewMainImg" class="rounded border"
+                         style="max-height:150px;object-fit:cover" />
+                </div>
+            </div>
+
+            <!-- Ảnh phụ -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Ảnh phụ <span class="text-muted small">(có thể chọn nhiều)</span></label>
+                <input type="file" name="additionalImages" accept="image/*" multiple
+                       class="form-control" onchange="previewAdditional(this)" />
+                <div id="previewAdditionalBox" class="mt-2 d-flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Trạng thái -->
+            <div class="mb-4">
+                <label class="form-label fw-semibold">Trạng thái</label>
+                <div class="form-check form-switch">
+                    <input asp-for="IsActive" class="form-check-input" type="checkbox"
+                           id="isActiveCheckbox"
+                           style="width:2.5em;height:1.25em;cursor:pointer" checked />
+                    <label class="form-check-label ms-2" id="statusLabel">Đang bán</label>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger px-4">
+                    <i class="bi bi-plus-lg me-1"></i> Thêm Món Ăn
+                </button>
+                <button type="button" onclick="window.history.back()"
+                        class="btn btn-outline-secondary px-4">
+                    Hủy
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        // Toggle label
+        const cb = document.getElementById('isActiveCheckbox');
+        const lbl = document.getElementById('statusLabel');
+        if (cb && lbl) {
+            cb.addEventListener('change', () => lbl.textContent = cb.checked ? 'Đang bán' : 'Ngừng bán');
+        }
+
+        // Preview ảnh chính
+        function previewMain(input) {
+            const box = document.getElementById('previewMainBox');
+            const img = document.getElementById('previewMainImg');
+            if (input.files && input.files[0]) {
+                img.src = URL.createObjectURL(input.files[0]);
+                box.classList.remove('d-none');
+            } else {
+                box.classList.add('d-none');
+            }
+        }
+
+        // Preview ảnh phụ
+        function previewAdditional(input) {
+            const box = document.getElementById('previewAdditionalBox');
+            box.innerHTML = '';
+            Array.from(input.files).forEach(file => {
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                img.className = 'rounded border';
+                img.style.cssText = 'height:80px;width:80px;object-fit:cover';
+                box.appendChild(img);
+            });
+        }
+    </script>
+} *@
+@model web_fastfood_Snakoo.Models.Food
+
+@{
+    ViewData["Title"] = "Thêm Món Ăn";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Thêm Món Ăn Mới</h5>
+        <small class="text-muted">Điền đầy đủ thông tin để thêm món ăn</small>
+    </div>
+    <button type="button"
+            class="btn btn-outline-secondary btn-sm"
+            onclick="window.location.href='@Url.Action("Index", "Foods", new { area = "Admin" })'">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại
+    </button>
+</div>
+
+<div class="d-flex justify-content-center">
+    <div class="card border-0 shadow-sm w-100" style="max-width:720px">
+    <div class="card-body p-4">
+        <form asp-area="Admin" asp-controller="Foods" asp-action="Create"
+              method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            @* Hiện toàn bộ lỗi validation *@
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger mb-3">
+                    <strong>Vui lòng kiểm tra lại:</strong>
+                    <ul class="mb-0 mt-1">
+                        @foreach (var entry in ViewData.ModelState.Values)
+                        {
+                            foreach (var error in entry.Errors)
+                            {
+                                <li>@error.ErrorMessage</li>
+                            }
+                        }
+                    </ul>
+                </div>
+            }
+
+            <!-- Tên món ăn -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">
+                    Tên món ăn <span class="text-danger">*</span>
+                </label>
+                <input name="FoodName" value="@Model?.FoodName"
+                       class="form-control @(ViewData.ModelState["FoodName"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                       placeholder="VD: Burger Phô Mai" />
+                <span class="text-danger small">
+                    @ViewData.ModelState["FoodName"]?.Errors.FirstOrDefault()?.ErrorMessage
+                </span>
+            </div>
+
+            <!-- Mô tả -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Mô tả</label>
+                <textarea name="Description" class="form-control" rows="3"
+                          placeholder="Mô tả ngắn về món ăn...">@Model?.Description</textarea>
+            </div>
+
+            <!-- Danh mục -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">
+                    Danh mục <span class="text-danger">*</span>
+                </label>
+                <select name="CategoryId"
+                        class="form-select @(ViewData.ModelState["CategoryId"]?.Errors.Count > 0 ? "is-invalid" : "")">
+                    <option value="">-- Chọn danh mục --</option>
+                    @{
+                        var catList = ViewBag.CategoriesList as Microsoft.AspNetCore.Mvc.Rendering.SelectList;
+                        if (catList != null)
+                        {
+                            foreach (var cat in catList)
+                            {
+                                <option value="@cat.Value"
+                                        selected="@(cat.Selected ? "selected" : null)">
+                                    @cat.Text
+                                </option>
+                            }
+                        }
+                    }
+                </select>
+                <span class="text-danger small">
+                    @ViewData.ModelState["CategoryId"]?.Errors.FirstOrDefault()?.ErrorMessage
+                </span>
+            </div>
+
+            <!-- Giá gốc & Giá bán -->
+            <div class="row g-3 mb-3">
+                <div class="col-6">
+                    <label class="form-label fw-semibold">Giá gốc (VNĐ)</label>
+                    <input type="number" name="OldPrice" class="form-control"
+                           placeholder="VD: 60000" min="0" />
+                    <small class="text-muted">Để trống nếu không có giá cũ</small>
+                </div>
+                <div class="col-6">
+                    <label class="form-label fw-semibold">
+                        Giá bán hiện tại (VNĐ) <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" name="Price" value="@Model?.Price"
+                           class="form-control @(ViewData.ModelState["Price"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                           placeholder="VD: 50000" min="0" />
+                    <span class="text-danger small">
+                        @ViewData.ModelState["Price"]?.Errors.FirstOrDefault()?.ErrorMessage
+                    </span>
+                </div>
+            </div>
+
+            <!-- Ảnh chính -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Ảnh chính</label>
+                <input type="file" name="mainImage" accept="image/*"
+                       class="form-control" onchange="previewMain(this)" />
+                <div id="previewMainBox" class="mt-2 d-none">
+                    <img id="previewMainImg" class="rounded border"
+                         style="max-height:150px;object-fit:cover" />
+                </div>
+            </div>
+
+            <!-- Ảnh phụ -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">
+                    Ảnh phụ <span class="text-muted small">(có thể chọn nhiều)</span>
+                </label>
+                <input type="file" name="additionalImages" accept="image/*"
+                       multiple class="form-control" onchange="previewAdditional(this)" />
+                <div id="previewAdditionalBox" class="mt-2 d-flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Trạng thái -->
+            <div class="mb-4">
+                <label class="form-label fw-semibold">Trạng thái</label>
+                <div class="form-check form-switch">
+                    <input type="checkbox" name="IsActive" value="true"
+                           class="form-check-input" id="isActiveCheckbox"
+                           style="width:2.5em;height:1.25em;cursor:pointer" checked />
+                    <label class="form-check-label ms-2" id="statusLabel">Đang bán</label>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger px-4">
+                    <i class="bi bi-plus-lg me-1"></i> Thêm Món Ăn
+                </button>
+                <button type="button"
+                        class="btn btn-outline-secondary px-4"
+                        onclick="window.location.href='@Url.Action("Index", "Foods", new { area = "Admin" })'">
+                    Hủy
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        const cb  = document.getElementById('isActiveCheckbox');
+        const lbl = document.getElementById('statusLabel');
+        if (cb && lbl) {
+            cb.addEventListener('change', () => lbl.textContent = cb.checked ? 'Đang bán' : 'Ngừng bán');
+        }
+
+        function previewMain(input) {
+            const box = document.getElementById('previewMainBox');
+            const img = document.getElementById('previewMainImg');
+            if (input.files && input.files[0]) {
+                img.src = URL.createObjectURL(input.files[0]);
+                box.classList.remove('d-none');
+            } else {
+                box.classList.add('d-none');
+            }
+        }
+
+        function previewAdditional(input) {
+            const box = document.getElementById('previewAdditionalBox');
+            box.innerHTML = '';
+            Array.from(input.files).forEach(file => {
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                img.className = 'rounded border';
+                img.style.cssText = 'height:80px;width:80px;object-fit:cover';
+                box.appendChild(img);
+            });
+        }
+    </script>
+}

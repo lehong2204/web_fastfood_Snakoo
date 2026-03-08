@@ -1,0 +1,944 @@
+﻿@* @model IEnumerable<web_fastfood_Snakoo.Models.Combo>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.ComboName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Price)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Description)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Image)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.AverageRating)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ReviewCount)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IsActive)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.ComboName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Price)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Description)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Image)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.AverageRating)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ReviewCount)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IsActive)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.ComboId">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.ComboId">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.ComboId">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table> *@
+@* @model IEnumerable<web_fastfood_Snakoo.Models.Combo>
+
+@{
+    ViewData["Title"] = "Quản lý Combo";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h4 class="fw-bold mb-1">Quản Lý Combo</h4>
+        <p class="text-muted small mb-0">Tổng cộng @Model.Count() combo</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Comboes" asp-action="Create"
+       class="btn btn-danger">
+        <i class="bi bi-plus-lg me-1"></i> Thêm Combo
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- TOKEN for AJAX -->
+<form id="token-form">@Html.AntiForgeryToken()</form>
+
+<!-- TABLE -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="border-bottom">
+                    <tr class="text-uppercase small text-muted">
+                        <th class="ps-4 py-3">Hình Ảnh</th>
+                        <th class="py-3">Tên Combo</th>
+                        <th class="py-3">Giá</th>
+                        <th class="py-3">Mô Tả</th>
+                        <th class="py-3">Trạng Thái</th>
+                        <th class="py-3 text-end pe-4">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                @if (!string.IsNullOrEmpty(item.Image))
+                                {
+                                    <img src="@item.Image" class="rounded" width="56" height="56"
+                                         style="object-fit:cover"
+                                         onerror="this.src='/images/no-image.png'" />
+                                }
+                                else
+                                {
+                                    <div class="rounded bg-light d-flex align-items-center justify-content-center"
+                                         style="width:56px;height:56px">
+                                        <i class="bi bi-image text-muted"></i>
+                                    </div>
+                                }
+                        </td>
+                        <td>
+                            <div class="fw-semibold">@item.ComboName</div>
+                        </td>
+                        <td class="fw-semibold">@item.Price.ToString("#,##0")đ</td>
+                        <td>
+                            <span class="text-muted small">
+                                @(item.Description != null && item.Description.Length > 50
+                                                                ? item.Description.Substring(0, 50) + "…"
+                                                                : item.Description)
+                            </span>
+                        </td>
+                        <td>
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input toggle-active"
+                                       type="checkbox"
+                                       style="width:2.5em;height:1.25em;cursor:pointer"
+                                       data-id="@item.ComboId"
+                                       @(item.IsActive ? "checked" : "") />
+                            </div>
+                        </td>
+                        <td class="text-end pe-4">
+                            <a asp-area="Admin" asp-controller="Comboes" asp-action="Edit"
+                               asp-route-id="@item.ComboId"
+                               class="btn btn-sm btn-outline-primary me-1">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <button type="button" class="btn btn-sm btn-outline-danger delete-btn"
+                                    data-id="@item.ComboId">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                                        }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                Không có combo nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const token = $('#token-form input[name="__RequestVerificationToken"]').val();
+
+        $('.toggle-active').on('change', function () {
+            const id = $(this).data('id');
+            const cb = $(this);
+            $.ajax({
+                url: `/Admin/Comboes/ToggleActive/${id}`,
+                type: 'POST',
+                data: { __RequestVerificationToken: token },
+                error: function () {
+                    alert('Không thể đổi trạng thái!');
+                    cb.prop('checked', !cb.prop('checked'));
+                }
+            });
+        });
+
+        $('.delete-btn').on('click', function () {
+            const id = $(this).data('id');
+            if (!confirm('Bạn có chắc muốn xóa combo này?')) return;
+            $.ajax({
+                url: `/Admin/Comboes/DeleteAjax/${id}`,
+                type: 'POST',
+                data: { __RequestVerificationToken: token },
+                success: function (res) {
+                    if (res.success) location.reload();
+                    else alert(res.message);
+                },
+                error: function () { alert('Lỗi khi xóa!'); }
+            });
+        });
+    </script>
+} *@
+@* @model IEnumerable<web_fastfood_Snakoo.Models.Combo>
+
+@{
+    ViewData["Title"] = "Quản lý Combo";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Quản Lý Combo</h5>
+        <small class="text-muted">Tổng cộng @Model.Count() combo</small>
+    </div>
+    <button type="button" class="btn btn-danger"
+            onclick="window.location.href='@Url.Action("Create", "Comboes", new { area = "Admin" })'">
+        <i class="bi bi-plus-lg me-1"></i> Thêm Combo
+    </button>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<form id="token-form" style="display:none">@Html.AntiForgeryToken()</form>
+
+<!-- SEARCH -->
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-3">
+        <form method="get" asp-action="Index" class="d-flex gap-2 align-items-center">
+            <div class="flex-grow-1 position-relative">
+                <i class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-muted" style="pointer-events:none"></i>
+                <input type="text" name="search" value="@ViewBag.Search"
+                       class="form-control ps-5" placeholder="Tìm tên combo..." />
+            </div>
+            <button type="submit" class="btn btn-danger px-3">
+                <i class="bi bi-funnel me-1"></i> Lọc
+            </button>
+            <button type="button" class="btn btn-outline-secondary px-3"
+                    onclick="window.location.href='@Url.Action("Index", "Comboes", new { area = "Admin" })'">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- TABLE -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="border-bottom bg-light">
+                    <tr class="text-uppercase small text-muted">
+                        <th class="ps-4 py-3" style="width:80px">Ảnh</th>
+                        <th class="py-3">Tên Combo</th>
+                        <th class="py-3">Giá</th>
+                        <th class="py-3">Mô Tả</th>
+                        <th class="py-3" style="width:100px">Trạng Thái</th>
+                        <th class="py-3" style="width:110px">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr id="row-@item.ComboId">
+                            <td class="ps-4">
+                                @if (!string.IsNullOrEmpty(item.Image))
+                                {
+                                    <img src="/images/combos/@item.Image"
+                                         class="rounded" width="56" height="56"
+                                         style="object-fit:cover"
+                                         onerror="this.src='/images/no-image.png'" />
+                                }
+                                else
+                                {
+                                    <div class="rounded bg-light d-flex align-items-center justify-content-center"
+                                         style="width:56px;height:56px;border:1px solid #eee">
+                                        <i class="bi bi-image text-muted"></i>
+                                    </div>
+                                }
+                        </td>
+                        <td>
+                            <div class="fw-semibold">@item.ComboName</div>
+                        </td>
+                        <td class="fw-semibold text-danger">
+                            @item.Price.ToString("#,##0")đ
+                        </td>
+                        <td>
+                            <small class="text-muted">
+                                @(item.Description != null && item.Description.Length > 50
+                                                                ? item.Description.Substring(0, 50) + "…"
+                                                                : item.Description)
+                            </small>
+                        </td>
+                        <td>
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input combo-toggle"
+                                       type="checkbox" role="switch"
+                                       style="width:2.5em;height:1.3em;cursor:pointer"
+                                       data-id="@item.ComboId"
+                                       @(item.IsActive ? "checked" : "") />
+                            </div>
+                        </td>
+                        <td>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-primary me-1"
+                                    onclick="window.location.href='@Url.Action("Edit", "Comboes", new { area = "Admin" })/@item.ComboId'"
+                                    title="Sửa">
+                                <i class="bi bi-pencil-fill"></i>
+                            </button>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger combo-delete"
+                                    data-id="@item.ComboId"
+                                    title="Xóa">
+                                <i class="bi bi-trash-fill"></i>
+                            </button>
+                        </td>
+                    </tr>
+                                        }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Không có combo nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var tokenEl = document.querySelector('#token-form input[name="__RequestVerificationToken"]');
+            var token = tokenEl ? tokenEl.value : '';
+
+            // TOGGLE ACTIVE
+            document.querySelectorAll('.combo-toggle').forEach(function (cb) {
+                cb.addEventListener('change', function () {
+                    var id = this.getAttribute('data-id');
+                    var self = this;
+                    fetch('/Admin/Comboes/ToggleActive/' + id, {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token }
+                    })
+                    .then(function (r) {
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                    })
+                    .catch(function () {
+                        alert('Không thể đổi trạng thái!');
+                        self.checked = !self.checked;
+                    });
+                });
+            });
+
+            // XÓA AJAX
+            document.querySelectorAll('.combo-delete').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var id = this.getAttribute('data-id');
+                    if (!confirm('Bạn có chắc muốn xóa combo này?')) return;
+                    var self = this;
+                    self.disabled = true;
+                    fetch('/Admin/Comboes/DeleteAjax/' + id, {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token }
+                    })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (res.success) {
+                            var row = document.getElementById('row-' + id);
+                            if (row) row.remove();
+                        } else {
+                            alert(res.message || 'Lỗi khi xóa!');
+                            self.disabled = false;
+                        }
+                    })
+                    .catch(function () {
+                        alert('Lỗi kết nối!');
+                        self.disabled = false;
+                    });
+                });
+            });
+        })();
+    </script>
+}
+ *@
+@* @model IEnumerable<web_fastfood_Snakoo.Models.Combo>
+
+@{
+    ViewData["Title"] = "Quản lý Combo";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Quản Lý Combo</h5>
+        <small class="text-muted">Tổng cộng @Model.Count() combo</small>
+    </div>
+    <a asp-area="Admin" asp-controller="Comboes" asp-action="Create"
+       class="btn btn-danger">
+        <i class="bi bi-plus-lg me-1"></i> Thêm Combo
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- BỘ LỌC -->
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-3">
+        <form method="get" asp-action="Index" class="d-flex gap-2 align-items-center flex-wrap">
+            <div class="flex-grow-1 position-relative">
+                <i class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-muted"
+                   style="pointer-events:none"></i>
+                <input type="text" name="search" value="@ViewBag.Search"
+                       class="form-control ps-5" placeholder="Tìm tên combo..." />
+            </div>
+            <select name="isActive" class="form-select" style="width:160px">
+                <option value="">-- Trạng thái --</option>
+                <option value="true" selected="@(ViewBag.IsActive == "true" ? "selected" : null)">Đang bán</option>
+                <option value="false" selected="@(ViewBag.IsActive == "false" ? "selected" : null)">Ngừng bán</option>
+            </select>
+            <button type="submit" class="btn btn-danger px-3">
+                <i class="bi bi-funnel me-1"></i> Lọc
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary px-3">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+        </form>
+    </div>
+</div>
+
+<form id="token-form" style="display:none">@Html.AntiForgeryToken()</form>
+
+<!-- BẢNG DANH SÁCH -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="border-bottom">
+                    <tr class="text-uppercase small text-muted">
+                        <th class="ps-4 py-3" style="width:72px">Ảnh</th>
+                        <th class="py-3">Tên Combo</th>
+                        <th class="py-3">Giá Gốc</th>
+                        <th class="py-3">Giá Hiện Tại</th>
+                        <th class="py-3">Trạng Thái</th>
+                        <th class="py-3 text-end pe-4">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr id="row-@item.ComboId">
+                            <td class="ps-4">
+                                @if (!string.IsNullOrEmpty(item.Image))
+                                {
+                                    <img src="/images/combos/@item.Image"
+                                         class="rounded" width="56" height="56"
+                                         style="object-fit:cover"
+                                         onerror="this.src='/images/no-image.png'" />
+                                }
+                                else
+                                {
+                                    <div class="rounded bg-light d-flex align-items-center justify-content-center"
+                                         style="width:56px;height:56px">
+                                        <i class="bi bi-image text-muted"></i>
+                                    </div>
+                                }
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@item.ComboName</div>
+                                @if (!string.IsNullOrEmpty(item.Description))
+                                {
+                                    <small class="text-muted">
+                                        @(item.Description.Length > 45
+                                                                        ? item.Description.Substring(0, 45) + "…"
+                                                                        : item.Description)
+                            </small>
+                                                        }
+                            </td>
+                            <td>
+                                @{
+                                    var lastHist = item.ComboPriceHistories?
+                                    .OrderByDescending(h => h.ChangedAt)
+                                    .FirstOrDefault();
+                                }
+                                @if (lastHist != null)
+                                {
+                                    <span class="text-decoration-line-through text-muted small">
+                                        @lastHist.OldPrice.ToString("#,##0")đ
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">—</span>
+                                }
+                            </td>
+                            <td class="fw-semibold text-danger">
+                                @item.Price.ToString("#,##0")đ
+                            </td>
+                            <td>
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input toggle-active"
+                                           type="checkbox" role="switch"
+                                           data-id="@item.ComboId"
+                                           style="cursor:pointer;width:2.5em;height:1.3em"
+                                           @(item.IsActive ? "checked" : "") />
+                                </div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary me-1"
+                                        title="Chi tiết"
+                                        onclick="window.location.href='/Admin/Comboes/Details/@item.ComboId'">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary me-1"
+                                        title="Sửa"
+                                        onclick="window.location.href='/Admin/Comboes/Edit/@item.ComboId'">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger delete-btn"
+                                        data-id="@item.ComboId"
+                                        data-name="@item.ComboName"
+                                        title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                Không có combo nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var tokenEl = document.querySelector('#token-form input[name="__RequestVerificationToken"]');
+            var token = tokenEl ? tokenEl.value : '';
+
+            // TOGGLE ACTIVE
+            document.querySelectorAll('.toggle-active').forEach(function (cb) {
+                cb.addEventListener('change', function () {
+                    var id = this.getAttribute('data-id');
+                    var self = this;
+                    fetch('/Admin/Comboes/ToggleActive/' + id, {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token }
+                    })
+                    .then(function (r) {
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                    })
+                    .catch(function () {
+                        alert('Không thể đổi trạng thái!');
+                        self.checked = !self.checked;
+                    });
+                });
+            });
+
+            // XÓA AJAX
+            document.querySelectorAll('.delete-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var id   = this.getAttribute('data-id');
+                    var name = this.getAttribute('data-name');
+                    if (!confirm('Bạn có chắc muốn xóa combo "' + name + '"?')) return;
+                    var self = this;
+                    self.disabled = true;
+                    fetch('/Admin/Comboes/DeleteAjax/' + id, {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token }
+                    })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (res.success) {
+                            var row = document.getElementById('row-' + id);
+                            if (row) row.remove();
+                        } else {
+                            alert(res.message || 'Lỗi khi xóa!');
+                            self.disabled = false;
+                        }
+                    })
+                    .catch(function () {
+                        alert('Lỗi kết nối!');
+                        self.disabled = false;
+                    });
+                });
+            });
+        })();
+    </script>
+} *@
+@model IEnumerable<web_fastfood_Snakoo.Models.Combo>
+
+@{
+    ViewData["Title"] = "Quản lý Combo";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0">Quản Lý Combo</h5>
+        <small class="text-muted">Tổng cộng @Model.Count() combo</small>
+    </div>
+    <button type="button" class="btn btn-danger"
+            onclick="window.location.href='/Admin/Comboes/Create'">
+        <i class="bi bi-plus-lg me-1"></i> Thêm Combo
+    </button>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- BỘ LỌC -->
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-3">
+        <form method="get" asp-action="Index" class="d-flex gap-2 align-items-center flex-wrap">
+            <div class="flex-grow-1 position-relative">
+                <i class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-muted"
+                   style="pointer-events:none"></i>
+                <input type="text" name="search" value="@ViewBag.Search"
+                       class="form-control ps-5" placeholder="Tìm tên combo..." />
+            </div>
+            <select name="isActive" class="form-select" style="width:160px">
+                <option value="">-- Trạng thái --</option>
+                <option value="true" selected="@(ViewBag.IsActive == "true" ? "selected" : null)">Đang bán</option>
+                <option value="false" selected="@(ViewBag.IsActive == "false" ? "selected" : null)">Ngừng bán</option>
+            </select>
+            <button type="submit" class="btn btn-danger px-3">
+                <i class="bi bi-funnel me-1"></i> Lọc
+            </button>
+            @* <a asp-action="Index" class="btn btn-outline-secondary px-3">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a> *@
+            <button type="button"
+                    class="btn btn-outline-secondary px-3"
+                    onclick="window.location.href='@Url.Action("Index", "Comboes", new { area = "Admin" })'">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<form id="token-form" style="display:none">@Html.AntiForgeryToken()</form>
+
+<!-- BẢNG DANH SÁCH -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="border-bottom">
+                    <tr class="text-uppercase small text-muted">
+                        <th class="ps-4 py-3" style="width:72px">Ảnh</th>
+                        <th class="py-3">Tên Combo</th>
+                        <th class="py-3">Giá Gốc</th>
+                        <th class="py-3">Giá Hiện Tại</th>
+                        <th class="py-3">Trạng Thái</th>
+                        <th class="py-3 text-end pe-4">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr id="row-@item.ComboId">
+                            <td class="ps-4">
+                                @if (!string.IsNullOrEmpty(item.Image))
+                                {
+                                    <img src="/images/combos/@item.Image"
+                                         class="rounded" width="56" height="56"
+                                         style="object-fit:cover"
+                                         onerror="this.src='/images/no-image.png'" />
+                                }
+                                else
+                                {
+                                    <div class="rounded bg-light d-flex align-items-center justify-content-center"
+                                         style="width:56px;height:56px">
+                                        <i class="bi bi-image text-muted"></i>
+                                    </div>
+                                }
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@item.ComboName</div>
+                                @if (!string.IsNullOrEmpty(item.Description))
+                                {
+                                    <small class="text-muted">
+                                        @(item.Description.Length > 45
+                                                                        ? item.Description.Substring(0, 45) + "…"
+                                                                        : item.Description)
+                            </small>
+                                                        }
+                            </td>
+                            <td>
+                                @{
+                                    var lastHist = item.ComboPriceHistories?
+                                    .OrderByDescending(h => h.ChangedAt)
+                                    .FirstOrDefault();
+                                }
+                                @if (lastHist != null)
+                                {
+                                    <span class="text-decoration-line-through text-muted small">
+                                        @lastHist.OldPrice.ToString("#,##0")đ
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">—</span>
+                                }
+                            </td>
+                            <td class="fw-semibold text-danger">
+                                @item.Price.ToString("#,##0")đ
+                            </td>
+                            @* <td>
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input toggle-active"
+                                           type="checkbox" role="switch"
+                                           data-id="@item.ComboId"
+                                           style="cursor:pointer;width:2.5em;height:1.3em"
+                                           @(item.IsActive ? "checked" : "") />
+                                </div>
+                            </td> *@
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input toggle-active"
+                                               type="checkbox" role="switch"
+                                               data-id="@item.ComboId"
+                                               style="cursor:pointer;width:2.5em;height:1.3em"
+                                               @(item.IsActive ? "checked" : "") />
+                                    </div>
+
+                                    <span class="status-text fw-semibold @(item.IsActive ? "text-success" : "text-danger")">
+                                        @(item.IsActive ? "Đang bán" : "Ngừng bán")
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary me-1"
+                                        title="Chi tiết"
+                                        onclick="window.location.href='/Admin/Comboes/Details/@item.ComboId'">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary me-1"
+                                        title="Sửa"
+                                        onclick="window.location.href='/Admin/Comboes/Edit/@item.ComboId'">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger delete-btn"
+                                        data-id="@item.ComboId"
+                                        data-name="@item.ComboName"
+                                        title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                Không có combo nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+    <div id="liveToast" class="toast align-items-center text-bg-success border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body">
+                Thành công
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var tokenEl = document.querySelector('#token-form input[name="__RequestVerificationToken"]');
+            var token = tokenEl ? tokenEl.value : '';
+
+            // TOGGLE ACTIVE
+            // document.querySelectorAll('.toggle-active').forEach(function (cb) {
+            //     cb.addEventListener('change', function () {
+            //         var id = this.getAttribute('data-id');
+            //         var self = this;
+            //         fetch('/Admin/Comboes/ToggleActive/' + id, {
+            //             method: 'POST',
+            //             headers: { 'RequestVerificationToken': token }
+            //         })
+            //         .then(function (r) {
+            //             if (!r.ok) throw new Error('HTTP ' + r.status);
+            //         })
+            //         .catch(function () {
+            //             alert('Không thể đổi trạng thái!');
+            //             self.checked = !self.checked;
+            //         });
+            //     });
+            // });
+                    document.querySelectorAll('.toggle-active').forEach(function (cb) {
+            cb.addEventListener('change', function () {
+
+                var id = this.getAttribute('data-id');
+                var self = this;
+                var statusText = this.closest('td').querySelector('.status-text');
+
+                fetch('/Admin/Comboes/ToggleActive/' + id, {
+                    method: 'POST',
+                    headers: { 'RequestVerificationToken': token }
+                })
+                .then(function (r) {
+                    if (!r.ok) throw new Error();
+
+                    // Cập nhật text ngay khi thành công
+                    if (self.checked) {
+                        statusText.textContent = "Đang bán";
+                        statusText.classList.remove("text-danger");
+                        statusText.classList.add("text-success");
+                        showToast("Đã bật bán combo");
+                    } else {
+                        statusText.textContent = "Ngừng bán";
+                        statusText.classList.remove("text-success");
+                        statusText.classList.add("text-danger");
+                        showToast("Đã tắt bán combo");
+                    }
+                })
+                .catch(function () {
+                    alert('Không thể đổi trạng thái!');
+                    self.checked = !self.checked;
+                });
+            });
+        });
+
+            // XÓA AJAX
+            document.querySelectorAll('.delete-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var id   = this.getAttribute('data-id');
+                    var name = this.getAttribute('data-name');
+                    if (!confirm('Bạn có chắc muốn xóa combo "' + name + '"?')) return;
+                    var self = this;
+                    self.disabled = true;
+                    fetch('/Admin/Comboes/DeleteAjax/' + id, {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': token }
+                    })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (res.success) {
+                            var row = document.getElementById('row-' + id);
+                            if (row) row.remove();
+                        } else {
+                            alert(res.message || 'Lỗi khi xóa!');
+                            self.disabled = false;
+                        }
+                    })
+                    .catch(function () {
+                        alert('Lỗi kết nối!');
+                        self.disabled = false;
+                    });
+                });
+            });
+        })();
+                function showToast(message) {
+            var toastEl = document.getElementById('liveToast');
+            toastEl.querySelector('.toast-body').textContent = message;
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    </script>
+}
+
